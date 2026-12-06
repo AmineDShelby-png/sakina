@@ -1,0 +1,17 @@
+// ======== QUI SUIS-JE ? : uniquement des personnages musulmans ========
+(() => {
+  const RM = ["Napoléon Bonaparte","Albert Einstein","Marie Curie","Nelson Mandela","Gandhi","Christophe Colomb","Léonard de Vinci","Martin Luther King","Waraqa ibn Nawfal"];
+  const keep = WHO.filter(w => !RM.includes(w.a));
+  WHO.length = 0; WHO.push(...keep);
+})();
+WHO.push(
+ {d:1,a:"Zakariyyâ",o:["Yahyâ (Jean)","'Imrân","Ya'qûb (Jacob)"],k:["J'étais l'un des gardiens du Temple.","J'ai pris en charge une jeune fille vouée à Allah.","J'ai invoqué Allah en secret pour avoir un enfant, malgré ma vieillesse.","Mon fils s'appelle Yahyâ."],e:"Le prophète Zakariyyâ, tuteur de Maryam (Âl 'Imrân, 3:37-41)."},
+ {d:1,a:"Yahyâ (Jean)",o:["Zakariyyâ","'Îsâ (Jésus)","Ilyâs (Élie)"],k:["Personne n'avait porté mon nom avant moi.","J'ai reçu la sagesse dès l'enfance.","Lors du Mi'râj, le Prophète ﷺ m'a vu au deuxième ciel avec mon cousin 'Îsâ.","Mon père Zakariyyâ m'a eu dans sa vieillesse."],e:"Le prophète Yahyâ (Maryam, 19:7-15 ; Al-Bukhârî)."},
+ {d:1,a:"Hârûn (Aaron)",o:["Yûsha' (Josué)","Shu'ayb","Mûsâ (Moïse)"],k:["J'étais plus éloquent que mon frère.","J'ai accompagné mon frère devant Pharaon.","J'ai tenté d'empêcher mon peuple d'adorer le veau d'or.","Mon frère est Mûsâ."],e:"Le prophète Hârûn, que Mûsâ demanda comme assistant (Tâ-Hâ, 20:29-32)."},
+ {d:1,a:"Ya'qûb (Jacob)",o:["Ishâq (Isaac)","Yûsuf (Joseph)","Ibrâhîm (Abraham)"],k:["Mon père est Ishâq et mon grand-père Ibrâhîm.","On m'appelle aussi Isrâ'îl.","J'ai perdu la vue à force de pleurer un fils.","Une chemise posée sur mon visage me l'a rendue."],e:"Le prophète Ya'qûb, père des douze tribus et de Yûsuf."},
+ {d:1,a:"Sâlih",o:["Hûd","Shu'ayb","Lût (Loth)"],k:["Mon peuple taillait ses maisons dans les montagnes.","Ils m'ont demandé un miracle pour croire.","Une chamelle est sortie du rocher.","Mon peuple, Thamûd, l'a tuée et a été anéanti."],e:"Le prophète Sâlih (Ash-Shams, 91:11-15)."},
+ {d:1,a:"Shu'ayb",o:["Hûd","Sâlih","Lût (Loth)"],k:["Mon peuple vivait du commerce.","Ils trichaient sur les poids et les mesures.","On m'appelle l'orateur des prophètes.","J'ai été envoyé au peuple de Madyan."],e:"Le prophète Shu'ayb (Hûd, 11:84-95)."},
+ {d:1,a:"Malcolm X",o:["Mohamed Ali","Kareem Abdul-Jabbar","Yusuf Islam"],k:["J'ai grandi dans la pauvreté et j'ai connu la prison.","J'ai découvert l'islam derrière les barreaux.","Au Hajj de 1964, j'ai vu des pèlerins de toutes les couleurs unis.","Mon nom musulman est El-Hajj Malik El-Shabazz."],e:"Malcolm X, assassiné en 1965, figure de la dignité des musulmans noirs américains."},
+ {d:1,a:"Luqmân",o:["Dhû al-Qarnayn","Al-Khadir","Shu'ayb"],k:["Allah m'a donné la sagesse, sans que je sois prophète selon la majorité des savants.","J'ai conseillé de baisser la voix et de ne pas marcher avec arrogance.","J'ai rappelé que même le poids d'un grain de moutarde sera ramené par Allah.","Une sourate porte mon nom, où je donne des conseils à mon fils."],e:"Luqmân le sage (sourate Luqmân, 31:12-19)."},
+ {d:3,a:"Ibn 'Âshir",o:["Ibn Abî Zayd al-Qayrawânî","Khalîl ibn Ishâq","Al-Akhdarî"],k:["J'ai vécu à Fès au XVIIe siècle.","J'étais un savant ascète et un maître de la lecture du Coran.","Mon élève Mayyâra a commenté mon œuvre.","Mon poème réunit la croyance d'Al-Ash'arî, le fiqh de Mâlik et la voie de Junayd."],e:"Ibn 'Âshir (m. 1040 H), auteur d'Al-Murshid al-Mu'în, appris par cœur au Maroc."}
+);

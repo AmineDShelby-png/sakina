@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sakina · Dossier de relecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:16mm 14mm 16mm 14mm}
+*{box-sizing:border-box}
+body{font-family:Lora,Georgia,serif;font-size:9.6pt;color:#222;line-height:1.42;margin:0}
+h1{font-size:26pt;color:#1f4a3f;margin:0 0 6px}
+h2{font-size:16pt;color:#1f4a3f;border-bottom:2px solid #c9a45c;padding-bottom:4px;margin:0 0 10px;break-before:page}
+h3{font-size:12pt;color:#1f4a3f;margin:14px 0 6px;break-after:avoid}
+.cover{height:250mm;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.cover .ar{font-family:Amiri,serif;font-size:40pt;color:#1f4a3f}
+.cover p{font-size:11pt;color:#555;max-width:140mm;margin:6px auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:150mm;margin:18px auto 0}
+.stats div{border:1px solid #ddd;border-radius:8px;padding:8px}
+.stats b{display:block;font-size:16pt;color:#1f4a3f}
+.howto{border:1px solid #c9a45c;background:#fbf6ea;border-radius:8px;padding:10px 14px;margin:10px 0 14px;font-size:9.5pt}
+.it{border-top:1px solid #e3ddd2;padding:6px 0 7px;break-inside:avoid}
+.id{font-family:Consolas,monospace;font-size:8pt;color:#8a6d1f;font-weight:700}
+.lv{font-size:8pt;color:#777;margin-left:6px}
+.chk{float:right;font-size:8.5pt;color:#555}
+.q{font-weight:600;margin:2px 0}
+.ok{color:#1d6b3e;font-weight:600}
+.oth{color:#666;font-size:8.8pt}
+.ex{margin-top:2px}
+.mt{width:100%;border-collapse:collapse;margin-top:3px;font-size:8.5pt}
+.mt td,.mt th{border:1px solid #ddd;padding:2px 5px;text-align:left;vertical-align:top}
+.mt th{width:22%;background:#f4f1ea}
+.ar{font-family:Amiri,"Traditional Arabic",Arial,serif;direction:rtl;font-size:13pt;line-height:1.9}
+.src{color:#8a6d1f;font-style:italic;font-size:8.8pt}
+.card{border-top:1px solid #eee;padding:3px 0;break-inside:avoid}
+.card .id{margin-right:6px}
+.idx td{border-top:1px solid #eee;padding:3px 6px;vertical-align:top;font-size:8.6pt}
+.idx td:first-child{white-space:nowrap;font-weight:600;color:#1f4a3f}
+.small{font-size:8.5pt;color:#666}
+</style>
+</head>
+<body>
+<div id="doc"></div>
+<script>
+/*@@DATA@@*/
+</script>
+<script>
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const LV = {1:"Facile",2:"Moyen",3:"Difficile"};
+DECKS.forEach(d => { d.cards = []; let n = 0; d.themes.forEach(t => t.q.forEach(raw => { const [text, src] = raw.split("|"); d.cards.push({n:++n, theme:t, text, src}); })); });
+const PFX = {sira:"SIRA",califes:"CALIF",meres:"MERES",compagnons:"COMP",coran:"CORAN",prophetes:"PROPH",hadith:"HADITH",fiqh:"FIQH",maliki:"MALIKI",hist:"HIST",pers:"PERS",cg:"CG",anim:"ANIM",junior:"JUN",geo:"GEO",monde:"MONDE",hanafi:"HANAFI",shafii:"SHAFII",hanbali:"HANBALI",ghazawat:"GHAZ",andalus:"ANDA"};
+const DPFX = {annee:"AN",debats:"DEB",avant:"AVO",defis:"DEF",amis:"AMI",famille:"FAM",fdefis:"DFA"};
+const pad = n => String(n).padStart(3,"0");
+const CHK = '<span class="chk">☐ OK &nbsp; ☐ À corriger</span>';
+const SRC_RE = /(Al-Bukhârî|Mâlik \(Al-Muwatta'\)|Al-Muwatta'|Muslim|Abû Dâwûd|At-Tirmidhî|Ibn Mâja|An-Nasâ'î|Ahmad|Al-Hâkim|At-Tabarî)/g;
+const INDEX = {};
+function note(id, txt){ (String(txt).match(SRC_RE) || []).forEach(s => { s = s.replace("Mâlik (Al-Muwatta')", "Al-Muwatta'"); (INDEX[s] = INDEX[s] || new Set()).add(id); }); }
+let h = "";
+const totQ = QUIZ.reduce((s,c) => s + c.q.length, 0), totC = DECKS.reduce((s,d) => s + d.cards.length, 0);
+h += `<section class="cover"><div class="ar">سَكِينَة</div><h1>Sakina · Dossier de relecture</h1>
+<p>Toutes les questions, réponses, explications et sources du site, pour vérification par une personne de science.</p>
+<div class="stats"><div><b>${totQ}</b>questions de quiz</div><div><b>${totC}</b>cartes</div><div><b>${WHO.length}</b>personnages</div><div><b>${CHRONO.length}</b>frises</div><div><b>${DUAS.length}</b>invocations</div><div><b>${BOOKS.length}</b>livres</div></div>
+<p class="small" style="margin-top:20px">Généré le ${new Date().toLocaleDateString("fr-BE",{day:"numeric",month:"long",year:"numeric"})}</p></section>`;
+h += `<h2>Comment utiliser ce dossier</h2><div class="howto">
+<p><b>Chaque élément porte un numéro</b> (par exemple SIRA-012 ou FIQH-033). Pour signaler une erreur, il suffit d'indiquer le numéro et la correction.</p>
+<p><b>Dans les quiz</b>, la bonne réponse est marquée ✔ ; les autres choix sont les mauvaises réponses proposées.</p>
+<p><b>Points à vérifier en priorité</b> : l'authenticité et la source des hadiths, les références des versets, les avis attribués aux quatre écoles (tableaux du fiqh), et les traductions du sens.</p>
+<p><b>L'index des sources</b>, à la fin, liste pour chaque recueil (Al-Bukhârî, Al-Muwatta', Muslim, Abû Dâwûd…) les numéros des éléments qui le citent.</p></div>
+<h3>Sommaire</h3><ol><li>Quiz (${QUIZ.length} catégories)</li><li>Qui suis-je ?</li><li>Chronologie</li><li>Invocations du mariage</li><li>Livres conseillés</li><li>Cartes des paquets</li><li>Lexique</li><li>Index des sources</li></ol>`;
+// 1. Quiz
+QUIZ.forEach(c => {
+  h += `<h2>Quiz · ${esc(c.name)}</h2>${c.note ? `<p class="small">${esc(c.note)}</p>` : ""}`;
+  c.q.forEach((q,i) => {
+    const id = `${PFX[c.id]}-${pad(i+1)}`;
+    note(id, q.q + " " + q.e);
+    h += `<div class="it">${CHK}<span class="id">${id}</span><span class="lv">${LV[q.d] || ""}</span>
+      <div class="q">${esc(q.q)}</div>
+      <div><span class="ok">✔ ${esc(q.c[0])}</span> <span class="oth"> · autres choix : ${q.c.slice(1).map(esc).join(" / ")}</span></div>
+      <div class="ex">${esc(q.e)}</div>
+      ${q.m ? `<table class="mt"><tr><th>Malikite</th><td>${esc(q.m.ma)}</td></tr><tr><th>Hanafite</th><td>${esc(q.m.ha)}</td></tr><tr><th>Shafi'ite</th><td>${esc(q.m.sh)}</td></tr><tr><th>Hanbalite</th><td>${esc(q.m.hb)}</td></tr></table>` : ""}</div>`;
+  });
+});
+// 2. Qui suis-je
+h += `<h2>Qui suis-je ?</h2>`;
+WHO.forEach((w,i) => { const id = `QSJ-${pad(i+1)}`; note(id, w.e + " " + w.k.join(" "));
+  h += `<div class="it">${CHK}<span class="id">${id}</span><span class="lv">${LV[w.d] || ""}</span><div class="q">✔ ${esc(w.a)} <span class="oth"> · autres choix : ${w.o.map(esc).join(" / ")}</span></div><ol style="margin:2px 0 2px 18px;padding:0">${w.k.map(k => `<li>${esc(k)}</li>`).join("")}</ol><div class="ex">${esc(w.e)}</div></div>`; });
+// 3. Chronologie
+h += `<h2>Chronologie</h2>`;
+CHRONO.forEach((c,i) => { const id = `CHR-${pad(i+1)}`; note(id, c.e);
+  h += `<div class="it">${CHK}<span class="id">${id}</span><span class="lv">${LV[c.d] || ""}</span><div class="q">${esc(c.t)}</div><ol style="margin:2px 0 2px 18px;padding:0">${c.items.map(([a,b]) => `<li>${esc(a)} <span class="oth">(${esc(b)})</span></li>`).join("")}</ol><div class="ex">${esc(c.e)}</div></div>`; });
+// 4. Du'â
+h += `<h2>Invocations du mariage</h2>`;
+DUAS.forEach((d,i) => { const id = `DUA-${pad(i+1)}`; note(id, d.src + " " + d.note);
+  h += `<div class="it">${CHK}<span class="id">${id}</span><div class="q">${esc(d.t)}</div><div class="ar">${d.ar}</div>${d.tr ? `<div class="oth">${esc(d.tr)}</div>` : ""}<div>« ${esc(d.fr)} »</div><div class="src">${esc(d.src)}</div>${d.note ? `<div class="small">${esc(d.note)}</div>` : ""}</div>`; });
+// 5. Livres
+h += `<h2>Livres conseillés</h2>`;
+BOOKS.forEach((b,i) => { const id = `LIV-${pad(i+1)}`;
+  h += `<div class="it">${CHK}<span class="id">${id}</span><span class="lv">${esc(b.lvl)}</span><div class="q">${esc(b.t)}</div><div class="src">${esc(b.a)}</div><div>${esc(b.why)}</div></div>`; });
+// 6. Cartes
+h += `<h2>Cartes des paquets</h2><p class="small">Les cartes sont des questions de discussion. À vérifier surtout : celles qui citent un verset ou un hadith (source en italique), et les cartes « Débats ».</p>`;
+DECKS.forEach(d => {
+  h += `<h3>${esc(d.name)} (${d.cards.length} cartes)</h3>`;
+  d.cards.forEach(c => { const id = `${DPFX[d.id]}-${pad(c.n)}`; if(c.src) note(id, c.src);
+    h += `<div class="card"><span class="id">${id}</span><span class="oth">${esc(c.theme.name)} · </span>${esc(c.text)}${c.src ? ` <span class="src">(${esc(c.src)})</span>` : ""}</div>`; });
+});
+// 7. Lexique
+h += `<h2>Lexique</h2>`;
+GLOSS.slice().sort((a,b) => a.w[0].localeCompare(b.w[0], "fr")).forEach((g,i) => {
+  h += `<div class="card"><b>${esc(g.w[0])}</b> <span class="ar" style="font-size:11pt">${g.ar || ""}</span> : ${esc(g.d)}</div>`; });
+// 8. Index
+h += `<h2>Index des sources</h2><p class="small">Éléments qui citent ou mentionnent chaque recueil ou chaque imam (une simple mention du nom, par exemple dans une question d'histoire, est aussi comptée). Les hadiths rapportés hors Al-Bukhârî et Al-Muwatta' sont à vérifier en priorité.</p><table class="idx">`;
+Object.keys(INDEX).sort((a,b) => INDEX[b].size - INDEX[a].size).forEach(k => { h += `<tr><td>${esc(k)} (${INDEX[k].size})</td><td>${[...INDEX[k]].join(", ")}</td></tr>`; });
+h += `</table>`;
+document.getElementById("doc").innerHTML = h;
+document.title = "Sakina · Dossier de relecture";
+</script>
+</body>
+</html>
