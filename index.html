@@ -28,8 +28,8 @@ nav.tabs button.on .badge{background:#f3dfa8}
 nav.tabs button .long{margin-left:-8px}
 @media (max-width:1180px){nav.tabs{padding-left:160px;justify-content:flex-start}}
 @media (max-width:700px){
-  nav.tabs{padding:8px 8px 8px 56px;gap:6px;justify-content:center}
-  nav.tabs button{padding:7px 11px;font-size:.86rem;white-space:nowrap;gap:6px}
+  nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(246,241,233,.98)}
+  nav.tabs button{padding:7px 6px;font-size:.86rem;white-space:nowrap;gap:6px;justify-content:center}
   nav.tabs button svg{width:16px;height:16px}
   nav.tabs button .badge,nav.tabs button .long{display:none}
 }
@@ -108,6 +108,7 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .dface .art{width:75%;margin-top:4px;overflow:visible}
 .dvart .art{overflow:visible}
 /* petites animations des scènes : étoiles, flammes, lanternes, vapeur, nuages, oiseaux */
+.dface.off .art *,.fx-busy .dface .art *{animation-play-state:paused!important}
 .art .tw{transform-box:fill-box;transform-origin:center;animation:artTw 2.4s ease-in-out infinite}
 .art .fl{animation:artFl .9s ease-in-out infinite}
 .art .gl{animation:artGl 1.8s ease-in-out infinite}
@@ -133,11 +134,12 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
   .deckgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding:4px 4px 12px}
   .dface{padding:12px 10px 10px}
   .dface::before{inset:6px;border-radius:7px}
-  .dface .art{width:74%;margin-top:2px}
-  .dar{font-size:1.05rem;margin-top:4px}
-  .dname{font-size:1rem;white-space:nowrap}
-  .dtag{display:none}
-  .dcount{font-size:.68rem;padding-top:6px}
+  .deckbox .dface .art{width:80%;margin-top:2px}
+  .deckbox .dar{font-size:1.15rem;margin-top:4px}
+  .deckbox .dname{font-size:min(1.3rem,5.3vw);white-space:nowrap}
+  .deckbox:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 8px)}
+  .deckbox .dtag{display:none}
+  .deckbox .dcount{font-size:.68rem;padding-top:6px}
   .deckbox .s1{transform:translate(3px,3px)}
   .deckbox .s2{transform:translate(6px,6px)}
 }
@@ -417,7 +419,7 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 #donBtn{position:fixed;top:14px;left:14px;z-index:15;display:inline-flex;align-items:center;gap:7px;background:var(--gold);color:#2a2622;text-decoration:none;font-weight:600;font-size:.92rem;padding:9px 16px 9px 13px;border-radius:999px;box-shadow:0 4px 14px rgba(60,40,20,.25);transition:transform .15s}
 #donBtn:hover{transform:translateY(-2px)}
 #donBtn svg{width:17px;height:17px;fill:#9a2f3b}
-@media (max-width:700px){#donBtn{top:10px;left:8px;padding:9px;font-size:.82rem}#donBtn span{display:none}}
+@media (max-width:700px){#donBtn{top:auto;left:auto;bottom:16px;right:16px;padding:12px;font-size:.82rem;box-shadow:0 6px 18px rgba(60,40,20,.3)}#donBtn span{display:none}}
 @media print{#donBtn{display:none}}
 
 /* soutien */
@@ -5555,6 +5557,7 @@ function renderDeckHome(){
         </span>
       </button>`).join("")}</div>`;
   $$(".deckbox").forEach(b => b.onclick = () => openDeckFx(b));
+  if("IntersectionObserver" in window){ const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("off", !e.isIntersecting))); $$(".deckbox .dface").forEach(f => io.observe(f)); }
   $$(".tcard").forEach(t => t.onclick = () => {
     const g = t.dataset.go;
     if(g === "decks") $("#decksTitle").scrollIntoView({behavior:"smooth"});
@@ -5565,6 +5568,7 @@ function renderDeckHome(){
 }
 
 /* ---------- effets d'étoiles ---------- */
+const LOWFX = (() => { try{ return matchMedia("(max-width:700px), (pointer:coarse)").matches; }catch(e){ return false; } })();
 const REDUCE = (() => { try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
 // Un thème d'effet par paquet : rings = amour, scale = débat, arch = promesse, spark = feu, circles = fête
 const FX_OF = {rings:"love", scale:"debate", arch:"promise", spark:"fire", circles:"party", house:"family", tree:"garden"};
@@ -5586,7 +5590,8 @@ function burst(x, y, color, n, type, pw = 1){
   ring.style.background = `radial-gradient(circle, ${T.ring} 0%, ${T.ring.replace(/[\d.]+\)$/, ".45)")} 40%, rgba(255,255,255,0) 70%)`;
   document.body.appendChild(ring); setTimeout(() => ring.remove(), 950);
   const c = document.createElement("canvas"); c.className = "fx"; document.body.appendChild(c);
-  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  const W = innerWidth, H = innerHeight, dpr = Math.min(devicePixelRatio || 1, LOWFX ? 1.25 : 2);
+  if(LOWFX) n = Math.round((n || 100) * .45);
   c.width = W * dpr; c.height = H * dpr;
   const ctx = c.getContext("2d"); ctx.scale(dpr, dpr);
   const cols = T.cols.concat(type === "party" || !color ? [] : [color]);
@@ -5643,7 +5648,7 @@ function burst(x, y, color, n, type, pw = 1){
       p.x += p.vx + Math.sin(p.tw) * p.sway; p.y += p.vy; p.rot += p.vr; p.life -= p.dec;
       ctx.save(); ctx.globalAlpha = Math.max(p.life, 0) * (.78 + .22 * Math.sin(p.tw * 1.3));
       ctx.translate(p.x, p.y); ctx.rotate(p.kind === "heart" || p.kind === "flame" || p.kind === "balloon" || p.kind === "bubble" || p.kind === "qmark" || p.kind === "emark" ? p.rot * .25 : p.rot);
-      ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = p.kind === "confetti" || p.kind === "streamer" ? 0 : 10;
+      ctx.fillStyle = p.c; ctx.shadowColor = p.c; ctx.shadowBlur = LOWFX || p.kind === "confetti" || p.kind === "streamer" ? 0 : 10;
       (DRAW[p.kind] || DRAW.dot)(p);
       ctx.restore();
     }
@@ -5920,7 +5925,7 @@ function sceneFx(b, d, type, sc){
   };
   let done = false;
   const finish = () => {
-    if(done) return; done = true; timers.forEach(clearTimeout);
+    if(done) return; done = true; timers.forEach(clearTimeout); document.documentElement.classList.toggle("fx-busy", false);
     openDeck(d.id); opening = false;
     const v = $("#deckView"); v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 1400);
     ov.animate([{opacity:1}, {opacity:0}], {duration:400, fill:"forwards"}).onfinish = () => ov.remove();
@@ -5989,7 +5994,7 @@ function teaFx(b, d, type){
   brd.style.transform = cur;
   let done = false;
   const finish = () => {
-    if(done) return; done = true; timers.forEach(clearTimeout);
+    if(done) return; done = true; timers.forEach(clearTimeout); document.documentElement.classList.toggle("fx-busy", false);
     openDeck(d.id); opening = false;
     const v = $("#deckView"); v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 1400);
     ov.animate([{opacity:1}, {opacity:0}], {duration:400, fill:"forwards"}).onfinish = () => ov.remove();
@@ -6053,6 +6058,7 @@ function openDeckFx(b){
   if(opening) return;
   const d = DECKS.find(x => x.id === b.dataset.d), type = FX_OF[d.art];
   if(REDUCE || !Element.prototype.animate){ openDeck(d.id); return; }
+  document.documentElement.classList.toggle("fx-busy", true);
   if(d.id === "amis"){ teaFx(b, d, type); return; }
   if(SFX[d.id]){ sceneFx(b, d, type, SFX[d.id]); return; }
   opening = true;
@@ -6072,7 +6078,7 @@ function openDeckFx(b){
   const $o = s => ov.querySelector(s), timers = [], at = (ms, f) => timers.push(setTimeout(f, ms));
   let done = false;
   const finish = () => {
-    if(done) return; done = true; timers.forEach(clearTimeout);
+    if(done) return; done = true; timers.forEach(clearTimeout); document.documentElement.classList.toggle("fx-busy", false);
     openDeck(d.id); opening = false;
     const v = $("#deckView"); v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 1400);
     ov.animate([{opacity:1}, {opacity:0}], {duration:350, fill:"forwards"}).onfinish = () => ov.remove();
@@ -6090,7 +6096,7 @@ function openDeckFx(b){
   // 2. il tremble et se charge de lumière
   at(820, () => {
     $o(".pk-in").animate(Array.from({length: 9}, (_, i) => ({transform:`translate(${(i % 2 ? 1 : -1) * (2 + i * .7)}px,${(i % 3 - 1) * 2}px) rotate(${(i % 2 ? 1 : -1) * (.6 + i * .25)}deg)`})).concat([{transform:"none"}]), {duration:420, easing:"linear"});
-    $o(".pk-in").animate([{filter:"brightness(1)"}, {filter:"brightness(1.5) drop-shadow(0 0 24px #fff3c4)"}], {duration:420, fill:"forwards"});
+    if(!LOWFX) $o(".pk-in").animate([{filter:"brightness(1)"}, {filter:"brightness(1.5) drop-shadow(0 0 24px #fff3c4)"}], {duration:420, fill:"forwards"});
   });
   // 3. la déchirure : une ligne de lumière traverse le paquet
   at(1240, () => {
