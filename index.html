@@ -230,8 +230,21 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .mode{display:flex;justify-content:center;gap:8px;margin:22px 0 6px;flex-wrap:wrap}
 .mode button{border:1px solid var(--line);background:var(--paper);padding:8px 16px;border-radius:999px;font-size:.9rem}
 .mode button.on{background:var(--back);color:#fff;border-color:var(--back)}
-.names{display:flex;gap:10px;justify-content:center;align-items:center;margin:10px 0;flex-wrap:wrap;color:var(--muted)}
-.names input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;width:150px;background:var(--paper)}
+.mode .mlabel{align-self:center;color:var(--muted);font-size:.9rem;margin-right:4px}
+.mode button[data-n]{width:40px;height:40px;padding:0;border-radius:50%;font-variant-numeric:tabular-nums}
+.mhint{text-align:center;color:var(--muted);font-size:.85rem;margin:2px 0 6px}
+.names{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:560px;margin:8px auto 10px}
+.names input{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;width:100%;background:var(--paper)}
+.pscores{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.pscores span{font-size:.8rem;color:var(--muted);background:var(--soft);border-radius:8px;padding:3px 9px}
+.pscores span b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:2px}
+.pscores span.on{background:color-mix(in srgb,var(--c),#fff 85%);color:var(--ink);box-shadow:inset 0 0 0 1px var(--c)}
+.score .big .ranking{font-family:Lora,serif;font-weight:400;color:var(--ink)}
+.ranking{list-style:none;padding:0;margin:0 auto;max-width:360px;text-align:left;font-size:1.05rem;counter-reset:r}
+.ranking li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);counter-increment:r}
+.ranking li span::before{content:counter(r) ". ";color:var(--muted)}
+.ranking li.win{font-weight:600;color:var(--back)}
+.ranking li b{font-variant-numeric:tabular-nums}
 .qcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .qcat{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:13px 14px;text-align:left;transition:.15s}
 .qcat:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(60,40,20,.1)}
@@ -6298,7 +6311,14 @@ function renderLexique(){
 /* ---------- quiz ---------- */
 const QLEN = 20;
 const LV = {1:"Facile", 2:"Moyen", 3:"Difficile"};
-let duo = store.get("duo", false), names = store.get("names", ["Joueur 1","Joueur 2"]), G = null;
+// Nombre de joueurs : 1 (solo) à 6, chacun son tour
+const MAXP = 6;
+let np = Math.min(MAXP, Math.max(1, store.get("np", store.get("duo", false) ? 2 : 1))), G = null;
+let names = store.get("names", []);
+for(let i = 0; i < MAXP; i++) if(!names[i]) names[i] = "Joueur " + (i + 1);
+const multi = () => np > 1;
+// questions par joueur : on garde à peu près la longueur d'une partie, au moins quelques questions chacun
+const perPlayer = (len, min) => Math.max(min, Math.floor(len / np));
 function saveBest(id, pct){ const b = store.get("best", {}); if(!(b[id] >= pct)){ b[id] = pct; store.set("best", b); } }
 function bestOf(id){ const b = store.get("best", {}); const v = Object.keys(b).filter(k => k === id || k.startsWith(id + ":")).map(k => b[k]); return v.length ? Math.max(...v) : null; }
 const WHO_LEN = 10, CHRONO_LEN = 8;
@@ -6340,8 +6360,9 @@ function quizHome(){
   const total = QUIZ.reduce((s,c) => s + c.q.length, 0);
   const tile = (id, name, ar, color, sub) => { const r = bestOf(id); return `<button class="qcat" data-q="${id}" style="--c:${color}"><span class="qar">${ar}</span><b>${name}</b><small>${sub}${r != null ? ` · record ${r} %` : ""}</small></button>`; };
   $("#qwrap").innerHTML = `
-    <div class="mode"><button data-m="solo" class="${!duo?"on":""}">Solo</button><button data-m="duo" class="${duo?"on":""}">Duo (chacun son tour)</button></div>
-    ${duo ? `<div class="names"><input id="n1" value="${esc(names[0])}" maxlength="20"><span>contre</span><input id="n2" value="${esc(names[1])}" maxlength="20"></div>` : ""}
+    <div class="mode"><span class="mlabel">Joueurs</span>${Array.from({length: MAXP}, (_, i) => `<button data-n="${i + 1}" class="${np === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>
+    <p class="mhint">${multi() ? `${np} joueurs, chacun son tour : les questions sont réparties à parts égales.` : "Seul : battez votre record."}</p>
+    ${multi() ? `<div class="names">${names.slice(0, np).map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="20" aria-label="Prénom du joueur ${i + 1}">`).join("")}</div>` : ""}
     <h2 class="sec">Modes spéciaux</h2>
     <div class="qcats">
       ${tile("who","Qui suis-je ?","من أنا؟","#1f4a3f",`${WHO.length} personnages, 4 indices chacun`)}
@@ -6349,28 +6370,31 @@ function quizHome(){
       ${tile("mix","Grand mélange","منوّع","#5a4a3a",`${total} questions`)}
     </div>
     ${groups.map(g => `<h2 class="sec">${g}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, m.name, m.ar, m.color, `${catsOf(k).reduce((s,c) => s + c.q.length, 0)} questions, ${m.sub}`)).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, c.name, c.ar, c.color, `${c.q.length} questions`)).join("")}</div>`).join("")}`;
-  $$("#qwrap .mode button").forEach(x => x.onclick = () => { duo = x.dataset.m === "duo"; store.set("duo", duo); quizHome(); });
-  if(duo) ["n1","n2"].forEach((id,i) => $("#"+id).oninput = e => { names[i] = e.target.value || ("Joueur " + (i+1)); store.set("names", names); });
+  $$("#qwrap .mode button").forEach(x => x.onclick = () => { np = +x.dataset.n; store.set("np", np); quizHome(); });
+  $$("#qwrap .names input").forEach(inp => inp.oninput = e => { const i = +inp.dataset.i; names[i] = e.target.value.trim() || ("Joueur " + (i + 1)); store.set("names", names); });
   $$("#qwrap .qcat").forEach(x => x.onclick = () => showLevels(x.dataset.q));
 }
 function start(id, lvl){
   lvl = lvl || 0;
-  if(id === "who"){ const pool = lvl ? WHO.filter(w => w.d === lvl) : WHO; G = {type:"who", qs:shuffle(pool).slice(0, WHO_LEN), per:4, name:"Qui suis-je ?"}; }
-  else if(id === "chrono"){ const pool = lvl ? CHRONO.filter(c => c.d === lvl) : CHRONO; G = {type:"chrono", qs:shuffle(pool).slice(0, CHRONO_LEN), per:4, name:"Chronologie"}; }
+  // nombre de questions : un multiple du nombre de joueurs, pour que chacun en ait autant
+  const take = (pool, len, min) => { let n = Math.min(pool.length, perPlayer(len, min) * np); n -= n % np; return shuffle(pool).slice(0, Math.max(n, Math.min(np, pool.length))); };
+  if(id === "who"){ const pool = lvl ? WHO.filter(w => w.d === lvl) : WHO; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:"Qui suis-je ?"}; }
+  else if(id === "chrono"){ const pool = lvl ? CHRONO.filter(c => c.d === lvl) : CHRONO; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:"Chronologie"}; }
   else {
     const cats = catsOf(id);
     let pool = cats.flatMap(c => c.q.map(q => Object.assign({}, q, {cat:c})));
     if(lvl) pool = pool.filter(q => q.d === lvl);
-    let n = Math.min(QLEN, pool.length); if(duo && n % 2) n--;
-    G = {type:"mcq", qs:shuffle(pool).slice(0, n), per:1, name: MIXES[id] ? MIXES[id].name : cats[0].name};
+    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? MIXES[id].name : cats[0].name};
   }
-  Object.assign(G, {id: lvl ? id + ":" + lvl : id, base:id, lvl, i:0, score:[0,0]});
+  Object.assign(G, {id: lvl ? id + ":" + lvl : id, base:id, lvl, i:0, np, score:Array(np).fill(0)});
   render();
 }
-const cur = () => duo ? G.i % 2 : 0;
+const cur = () => G.i % G.np;
 function render(){ ({mcq:showMCQ, who:showWho, chrono:showChrono})[G.type](); $("#quit").onclick = quizHome; $("#qwrap").scrollIntoView({behavior:"smooth", block:"start"}); }
 function topBar(label){
-  return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span>${duo ? `<span class="turn">Au tour de ${esc(names[cur()])}</span><span>${esc(names[0])} ${G.score[0]} · ${esc(names[1])} ${G.score[1]}</span>` : `<span>Score : ${G.score[0]}</span>`}</div>`;
+  if(G.np < 2) return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span><span>Score : ${G.score[0]}</span></div>`;
+  return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span><span class="turn">Au tour de ${esc(names[cur()])}</span></div>
+    <div class="pscores">${G.score.map((s, k) => `<span class="${k === cur() ? "on" : ""}">${esc(names[k])} <b>${s}</b></span>`).join("")}</div>`;
 }
 function nextBtn(){
   const last = G.i === G.qs.length - 1;
@@ -6446,11 +6470,16 @@ function showChrono(){
   };
 }
 function showScore(){
-  const per = (duo ? G.qs.length/2 : G.qs.length) * G.per;
+  const per = G.qs.length / G.np * G.per;
   let big, msg;
-  if(duo){
-    big = `${G.score[0]} · ${G.score[1]}`;
-    msg = G.score[0] === G.score[1] ? "Égalité parfaite, bârak Allâhu fîkum !" : `${esc(names[G.score[0] > G.score[1] ? 0 : 1])} l'emporte. Revanche ?`;
+  if(G.np > 1){
+    // classement, ex aequo compris
+    const rank = G.score.map((s, k) => ({s, k})).sort((a, b) => b.s - a.s);
+    const top = rank[0].s, winners = rank.filter(r => r.s === top);
+    big = `<ol class="ranking">${rank.map(r => `<li class="${r.s === top ? "win" : ""}"><span>${esc(names[r.k])}</span><b>${r.s} / ${per}</b></li>`).join("")}</ol>`;
+    msg = winners.length === G.np ? "Égalité parfaite, bârak Allâhu fîkum !"
+      : winners.length > 1 ? `Ex aequo : ${winners.map(w => esc(names[w.k])).join(" et ")}. Revanche ?`
+      : `${esc(names[winners[0].k])} l'emporte. Revanche ?`;
   } else {
     const pct = Math.round(G.score[0] / per * 100); saveBest(G.id, pct);
     big = `${G.score[0]} / ${per}`;
