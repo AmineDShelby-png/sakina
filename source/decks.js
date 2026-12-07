@@ -123,14 +123,14 @@ const T_AVANT = [
 
 const T_DEFIS = [
  {id:"f-douceur", name:"Douceur", ar:"لطف", color:"#b0475d", q:[
-  "Écris trois qualités de ton conjoint sur un papier et glisse-le dans sa poche ou son sac.",
+  "Écris trois qualités de ton conjoint (ta conjointe) sur un papier et glisse-le dans sa poche ou son sac.",
   "Prépare sa boisson préférée sans qu'on te le demande.",
   "Regardez-vous dans les yeux pendant une minute, sans parler.",
-  "Dis à ton conjoint une chose qu'il a faite cette semaine et qui t'a touché(e).",
+  "Dis à ton conjoint (ta conjointe) une chose qu'il (elle) a faite cette semaine et qui t'a touché(e).",
   "Offrez-vous un petit cadeau à moins de 5 euros avant la fin de la semaine.",
-  "Envoie-lui demain un message d'amour au moment où il s'y attend le moins.",
+  "Envoie-lui demain un message d'amour au moment où il (elle) s'y attend le moins.",
   "Racontez-vous votre plus beau moment de la semaine.",
-  "Prends en charge, pendant une journée, une tâche qu'il fait d'habitude.",
+  "Prends en charge, pendant une journée, une tâche qu'il (elle) fait d'habitude.",
   "Faites-vous chacun un compliment jamais dit auparavant.",
   "Donne-lui une bouchée de ta main. « Même la bouchée que tu mets dans la bouche de ton épouse est une aumône. »|Rapporté par Al-Bukhârî"
  ]},

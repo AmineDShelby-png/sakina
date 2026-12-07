@@ -295,7 +295,7 @@ const T_FDEFIS = [
   "Rendre visite à un membre âgé de la famille.",
   "Faire les courses ensemble avec un petit budget à respecter.",
   "Une journée sans cris : celui qui hausse la voix fait la vaisselle.",
-  "Chacun écrit une lettre à lui-même, à ouvrir dans cinq ans.",
+  "Chacun écrit une lettre à soi-même, à ouvrir dans cinq ans.",
   "Construire une cabane avec des couvertures et y lire une histoire.",
   "Un match de foot ou de basket parents contre enfants.",
   "Préparer ensemble un repas pour une famille dans le besoin.",

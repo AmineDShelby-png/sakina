@@ -383,6 +383,10 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .pk-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
 .pk-card{position:fixed;left:0;top:0;z-index:42;pointer-events:none;will-change:transform}
 .pk-card .card{box-shadow:0 12px 30px rgba(0,0,0,.45)}
+/* téléphone : couvertures animées à tour de rôle, paquet animé figé pendant l'ouverture, cartes sans ombre lourde */
+.lowfx .deckbox .dface:not(.live) .art *,.lowfx .pack .art *{animation-play-state:paused!important}
+.lowfx .pk-card .card{box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.lowfx .pk-card{will-change:transform,opacity}
 .tea-svg,.fx-svg{position:fixed;left:50%;top:50%;width:min(94vw,680px);transform:translate(-50%,-48%);overflow:visible;pointer-events:none}
 .tea-svg .tbrd,.tea-svg .tlid{transform-box:view-box;transform-origin:0 0}
 .tea-svg .tfill{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0)}
@@ -875,6 +879,7 @@ function renderDeckHome(){
       </button>`).join("")}</div>`;
   $$(".deckbox").forEach(b => b.onclick = () => openDeckFx(b));
   if("IntersectionObserver" in window){ const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle("off", !e.isIntersecting))); $$(".deckbox .dface").forEach(f => io.observe(f)); }
+  cycleLive();
   $$(".tcard").forEach(t => t.onclick = () => {
     const g = t.dataset.go;
     if(g === "decks") $("#decksTitle").scrollIntoView({behavior:"smooth"});
@@ -886,6 +891,23 @@ function renderDeckHome(){
 
 /* ---------- effets d'étoiles ---------- */
 const LOWFX = (() => { try{ return matchMedia("(max-width:700px), (pointer:coarse)").matches; }catch(e){ return false; } })();
+if(LOWFX) document.documentElement.classList.add("lowfx");
+const NCARDS = LOWFX ? 4 : 8;
+// Sur téléphone, les couvertures s'animent à tour de rôle (deux à la fois parmi celles visibles), pour rester fluide
+let liveTimer = null;
+function cycleLive(){
+  if(!LOWFX) return;
+  clearInterval(liveTimer);
+  let k = 0;
+  const step = () => {
+    const vis = $$(".deckbox .dface:not(.off)");
+    $$(".deckbox .dface.live").forEach(f => f.classList.toggle("live", false));
+    if(!vis.length) return;
+    [0, 1].forEach(j => { const f = vis[(k + j) % vis.length]; if(f) f.classList.toggle("live", true); });
+    k = (k + 2) % Math.max(vis.length, 1);
+  };
+  step(); liveTimer = setInterval(step, 4000);
+}
 const REDUCE = (() => { try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } })();
 // Un thème d'effet par paquet : rings = amour, scale = débat, arch = promesse, spark = feu, circles = fête
 const FX_OF = {rings:"love", scale:"debate", arch:"promise", spark:"fire", circles:"party", house:"family", tree:"garden"};
@@ -1225,7 +1247,7 @@ function sceneFx(b, d, type, sc){
     at: (ms, f) => timers.push(setTimeout(f, ms)),
     center: el => { const q = el.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; },
     flash: (o = .7) => api.$o(".pk-flash").animate([{opacity:0}, {opacity:o, offset:.2}, {opacity:0}], {duration:520}),
-    cards(x, y, n = 8){
+    cards(x, y, n = NCARDS){
       const pool = shuffle(d.cards.slice()).slice(0, n), sc2 = Math.min(.55, (H * .3) / 333);
       pool.forEach((c, i) => {
         const el = document.createElement("div"); el.className = "pk-card"; el.innerHTML = cardHTML(c); document.body.appendChild(el);
@@ -1356,7 +1378,7 @@ function teaFx(b, d, type){
     const lr = $o(".tlid").getBoundingClientRect(), lx = lr.left + lr.width / 2, ly = lr.top + lr.height / 2;
     $o(".pk-flash").animate([{opacity:0}, {opacity:.6, offset:.2}, {opacity:0}], {duration:500});
     burst(lx, ly, d.color, 300, type, 2);
-    const pool = shuffle(d.cards.slice()).slice(0, 8), sc = Math.min(.55, (H * .3) / 333);
+    const pool = shuffle(d.cards.slice()).slice(0, NCARDS), sc = Math.min(.55, (H * .3) / 333);
     pool.forEach((c, i) => {
       const el = document.createElement("div"); el.className = "pk-card"; el.innerHTML = cardHTML(c); document.body.appendChild(el);
       const k = i - (pool.length - 1) / 2, tx = lx + k * Math.min(W * .12, 130), ty = Math.max(60, ly - H * .28) + Math.abs(k) * 12;
@@ -1430,7 +1452,7 @@ function openDeckFx(b){
   });
   // 5. les cartes-questions jaillissent du paquet
   at(1560, () => {
-    const pool = shuffle(d.cards.slice()).slice(0, 7);
+    const pool = shuffle(d.cards.slice()).slice(0, LOWFX ? 4 : 7);
     pool.forEach((c, i) => {
       const el = document.createElement("div"); el.className = "pk-card"; el.innerHTML = cardHTML(c);
       document.body.appendChild(el);
