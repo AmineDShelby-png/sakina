@@ -5,13 +5,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sakina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;600&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f1e9;--ink:#2a2622;--muted:#7b7168;--paper:#fffdf9;--line:#e4dacb;--back:#1f4a3f;--gold:#c9a45c;--goldd:#a5823c;--ok:#2f7d4f;--ko:#b03a3a;--soft:#f1eadf}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--ink);font-family:Lora,Georgia,serif;min-height:100vh}
 button{font:inherit;cursor:pointer;color:inherit}
 [hidden]{display:none!important}
+/* langues : sélecteur, arabe de droite à gauche */
+header{position:relative}
+nav.tabs .badge{direction:ltr;unicode-bidi:isolate}
+.langs{position:absolute;top:14px;right:16px;direction:ltr;display:flex;gap:2px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:3px;z-index:3}
+.langs button{border:none;background:none;padding:5px 11px;border-radius:999px;font-size:.82rem;color:var(--muted);font-family:Lora,serif}
+.langs button.on{background:var(--back);color:#fff}
+.langs button[lang="ar"]{font-family:"Markazi Text",Amiri,serif!important;font-size:1rem;line-height:1.1}
+@media (max-width:700px){.langs{position:static;width:max-content;margin:12px auto 0}}
+/* arabe : Markazi Text pour la lecture, Aref Ruqaa (écriture ruqʿa) pour les titres, Amiri pour le Coran et les noms classiques */
+*:lang(ar){font-family:"Markazi Text",Amiri,serif!important;letter-spacing:0!important}
+:is(.ar,.dar,.qar,.card .a,.verse):lang(ar){font-family:Amiri,serif!important}
+:is(h2,h3,.dname,#mtop,.dvhead h2):lang(ar){font-family:"Aref Ruqaa",Amiri,serif!important;font-weight:700}
+.dfr{font-family:"Cormorant Garamond",serif!important;font-weight:600;font-size:1.05rem;color:var(--gold);letter-spacing:.02em}
+body:lang(ar){font-size:1.06rem}
+h1:lang(ar){font-family:"Cormorant Garamond",serif!important;letter-spacing:.08em!important}
+.card .q:lang(ar){font-size:12.5pt;line-height:1.6}
+.card .q.long:lang(ar){font-size:11.5pt;line-height:1.55}
+.card.rules .q:lang(ar){font-size:9.6pt;line-height:1.5}
+.card .band .t:lang(ar),.card .tag:lang(ar){font-size:8.4pt}
+.dname:lang(ar){line-height:1.25}
+.dtag:lang(ar),.dcount:lang(ar){line-height:1.6}
+.hday p:lang(ar){font-style:normal;font-size:1.15rem;line-height:1.9}
+.fr-only::before{content:attr(data-note);display:block;direction:rtl;text-align:center;font-family:"Markazi Text",serif;font-size:1.05rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 14px;margin:18px auto 0;max-width:640px}
 
 header{max-width:1100px;margin:0 auto;padding:20px 16px 0;text-align:center}
 header .ar{font-family:Amiri,serif;font-size:1.9rem;color:var(--back);line-height:1.6;margin-bottom:6px}
@@ -25,7 +48,7 @@ nav.tabs button:hover{border-color:var(--back);transform:translateY(-1px)}
 nav.tabs button.on{background:var(--back);border-color:var(--back);color:#fff;box-shadow:0 4px 12px rgba(31,74,63,.25)}
 nav.tabs button .badge{font-size:.68rem;font-weight:700;background:var(--gold);color:#2a2622;border-radius:999px;padding:1px 7px;margin-left:-2px}
 nav.tabs button.on .badge{background:#f3dfa8}
-nav.tabs button .long{margin-left:-8px}
+nav.tabs button .long{margin:0}
 @media (max-width:1180px){nav.tabs{padding-left:160px;justify-content:flex-start}}
 @media (max-width:700px){
   nav.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 10px;backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(246,241,233,.98)}
@@ -58,7 +81,7 @@ nav.tabs button .long{margin-left:-8px}
 .blvl.l-3{background:#f3e3e6;color:#8c2f39}
 /* vitrine de l'accueil */
 .tour{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:22px 0 8px}
-.tcard{position:relative;text-align:left;border:none;border-radius:16px;padding:16px 16px 14px;color:#fff;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c),#000 35%));box-shadow:0 6px 18px rgba(40,30,20,.16);transition:transform .15s,box-shadow .15s;overflow:hidden}
+.tcard{position:relative;text-align:start;border:none;border-radius:16px;padding:16px 16px 14px;color:#fff;background:linear-gradient(150deg,var(--c),color-mix(in srgb,var(--c),#000 35%));box-shadow:0 6px 18px rgba(40,30,20,.16);transition:transform .15s,box-shadow .15s;overflow:hidden}
 .tcard:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(40,30,20,.24)}
 .tcard::after{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08)}
 .tcard svg{width:30px;height:30px;stroke:#f3dfa8;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;margin-bottom:6px}
@@ -149,14 +172,14 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .dcount{margin-top:auto;font-size:.75rem;font-variant-numeric:tabular-nums;color:rgba(251,246,236,.72);border-top:1px solid rgba(201,164,92,.35);padding-top:8px;width:100%}
 
 .dvhead{display:flex;align-items:center;gap:18px;margin-top:22px;background:linear-gradient(120deg,var(--c),color-mix(in srgb,var(--c),#000 35%));color:#fff;border-radius:18px;padding:16px 20px;position:relative;flex-wrap:wrap}
-.dvhead .back{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 12px;border-radius:999px;font-size:.85rem}
+.dvhead .back{position:absolute;top:10px;inset-inline-end:12px;background:rgba(255,255,255,.15);border:none;color:#fff;padding:6px 12px;border-radius:999px;font-size:.85rem}
 .dvart{width:84px;flex:none}
 .dvhead h2{font-family:"Cormorant Garamond",serif;font-size:2rem;line-height:1}
 .dvhead p{opacity:.88;font-size:.92rem;margin-top:4px}
 .chips{margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
 .chips button{font-size:.88rem;border:1px solid var(--line);background:var(--paper);padding:7px 14px;border-radius:999px}
 .chips button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:1px}
 .actions{display:flex;gap:10px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap;align-items:center}
 .btn{border:none;padding:11px 20px;border-radius:10px;background:var(--back);color:#fff;font-weight:500}
 .btn.alt{background:var(--paper);color:var(--back);border:1px solid var(--back)}
@@ -182,12 +205,12 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .card .tag{font-size:7pt;color:color-mix(in srgb,var(--c),#1f1b16 25%);font-weight:600;margin-bottom:2mm;display:block}
 /* pied : l'étoile à huit branches entre deux filets, la signature de Sakina */
 .card .foot{position:relative;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2mm;padding:0 7mm 6.4mm;font-size:6.6pt;color:#7b7266;font-variant-numeric:tabular-nums}
-.card .foot span:first-child{text-align:left}
-.card .foot span:last-child{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .foot span:first-child{text-align:start}
+.card .foot span:last-child{text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .card .foot svg{width:3.6mm;height:3.6mm;fill:var(--c)}
 .card .frame{display:none}
-.card.rules .q{flex-direction:column;align-items:stretch;text-align:left;font-size:7.6pt;line-height:1.36;justify-content:flex-start;padding-top:2mm}
-.card.rules ol{padding-left:4mm}
+.card.rules .q{flex-direction:column;align-items:stretch;text-align:start;font-size:7.6pt;line-height:1.36;justify-content:flex-start;padding-top:2mm}
+.card.rules ol{padding-inline-start:4mm}
 .card.rules li{margin-bottom:1mm}
 .card .verse{font-family:Amiri,serif;font-size:10.5pt;text-align:center;direction:rtl;color:var(--c);margin:.5mm 0;line-height:1.6}
 .card .verse.big{font-size:12pt;margin-top:2mm}
@@ -240,13 +263,13 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .pscores span b{color:var(--ink);font-variant-numeric:tabular-nums;margin-left:2px}
 .pscores span.on{background:color-mix(in srgb,var(--c),#fff 85%);color:var(--ink);box-shadow:inset 0 0 0 1px var(--c)}
 .score .big .ranking{font-family:Lora,serif;font-weight:400;color:var(--ink)}
-.ranking{list-style:none;padding:0;margin:0 auto;max-width:360px;text-align:left;font-size:1.05rem;counter-reset:r}
+.ranking{list-style:none;padding:0;margin:0 auto;max-width:360px;text-align:start;font-size:1.05rem;counter-reset:r}
 .ranking li{display:flex;justify-content:space-between;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);counter-increment:r}
 .ranking li span::before{content:counter(r) ". ";color:var(--muted)}
 .ranking li.win{font-weight:600;color:var(--back)}
 .ranking li b{font-variant-numeric:tabular-nums}
 .qcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
-.qcat{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:13px 14px;text-align:left;transition:.15s}
+.qcat{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:13px 14px;text-align:start;transition:.15s}
 .qcat:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(60,40,20,.1)}
 .qcat b{display:block;font-size:1rem;line-height:1.25}
 .qar{font-family:Amiri,serif;color:var(--c);font-size:1.15rem;display:block;line-height:1.3}
@@ -258,7 +281,7 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .qtop .turn{color:var(--c);font-weight:600}
 .qtext{font-size:1.17rem;line-height:1.45;margin-bottom:16px}
 .opts{display:grid;gap:10px}
-.opts button{text-align:left;border:1.5px solid var(--line);background:#fff;padding:12px 14px;border-radius:10px;font-size:1rem;display:flex;gap:10px;align-items:center}
+.opts button{text-align:start;border:1.5px solid var(--line);background:#fff;padding:12px 14px;border-radius:10px;font-size:1rem;display:flex;gap:10px;align-items:center}
 .opts button .lt,.opts button .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:600;color:var(--muted)}
 .opts button:hover:not(:disabled){border-color:var(--c)}
 .opts button.sel{border-color:var(--c);background:color-mix(in srgb,var(--c),#fff 90%)}
@@ -271,8 +294,8 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .expl b.g{color:var(--ok)}
 .expl b.r{color:var(--ko)}
 .mt{width:100%;border-collapse:collapse;margin-top:12px;font-size:.86rem;background:#fff;border-radius:10px;overflow:hidden}
-.mt caption{text-align:left;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--goldd);padding-bottom:5px}
-.mt th{text-align:left;padding:8px 10px;width:32%;color:var(--back);vertical-align:top;border-top:1px solid var(--line)}
+.mt caption{text-align:start;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--goldd);padding-bottom:5px}
+.mt th{text-align:start;padding:8px 10px;width:32%;color:var(--back);vertical-align:top;border-top:1px solid var(--line)}
 .mt td{padding:8px 10px;border-top:1px solid var(--line)}
 .mt tr.me{background:#eef5f1}
 .note{font-size:.82rem;color:var(--muted);font-style:italic;text-align:center;margin:12px 0}
@@ -344,7 +367,7 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .dom:first-of-type{border-top:none}
 .dom .h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .dom .h b{color:var(--back)}
-.dom .val{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-weight:700;color:var(--c,#1f4a3f);min-width:2ch;text-align:right}
+.dom .val{font-family:"Cormorant Garamond",serif;font-size:1.6rem;font-weight:700;color:var(--c,#1f4a3f);min-width:2ch;text-align:end}
 .dom p{color:var(--muted);font-size:.85rem;margin:2px 0 6px}
 .dom input[type=range]{width:100%;accent-color:#1f4a3f}
 .steps{display:flex;gap:6px;justify-content:center;margin:6px 0 16px}
@@ -356,7 +379,7 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 .legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--k);margin-right:6px;vertical-align:-1px}
 .rtab{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:8px}
 .rtab th,.rtab td{padding:7px 8px;border-top:1px solid var(--line);text-align:center}
-.rtab th:first-child,.rtab td:first-child{text-align:left}
+.rtab th:first-child,.rtab td:first-child{text-align:start}
 .gap3{color:var(--ko);font-weight:600}
 .pill{display:inline-block;background:var(--soft);border-radius:999px;padding:4px 10px;margin:3px;font-size:.85rem}
 .defi{background:#fff;border-left:4px solid var(--gold);border-radius:8px;padding:10px 12px;margin:8px 0;line-height:1.45}
@@ -426,7 +449,7 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 #deckView.enter .grid .card:nth-child(n+6){animation-delay:.25s}
 @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-.btn .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-right:8px}
+.btn .ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px;margin-inline-end:8px}
 /* la carte tirée : posée sur la table, un peu plus de présence */
 .stage .card{box-shadow:inset 0 0 0 .25mm rgba(31,27,22,.07),0 1px 2px rgba(0,0,0,.2),0 24px 40px -16px rgba(0,0,0,.55)}
 .stage .card.back{box-shadow:inset 0 0 0 .25mm rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.2),0 24px 40px -16px rgba(0,0,0,.55)}
@@ -468,20 +491,21 @@ footer{background:#1f4a3f;color:#efe7d6;padding:40px 16px 28px;margin-top:20px}
 </head>
 <body>
 
-<a id="donBtn" href="#soutien"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.4 1.1 4.2 2.3h.6C12.1 6.1 13.5 5 15.5 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z"/></svg><span>Faire un don</span></a>
+<a id="donBtn" href="#soutien"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.5 5c2 0 3.4 1.1 4.2 2.3h.6C12.1 6.1 13.5 5 15.5 5 19 5 21.1 8.6 19.6 11.9 17.5 16.4 12 21 12 21z"/></svg><span data-i18n="don">Faire un don</span></a>
 
 <header>
+  <div class="langs" id="langs" aria-label="Langue"></div>
   <div class="ar">سَكِينَة</div>
   <h1>SAKINA</h1>
-  <p>Cartes pour se redécouvrir, débats et quiz</p>
+  <p data-i18n="tagline">Cartes pour se redécouvrir, débats et quiz</p>
 </header>
 <nav class="tabs">
-  <button data-tab="paquets" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg>Paquets</button>
-  <button data-tab="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg>Quiz <span class="badge">1 850+</span></button>
-  <button data-tab="bilan"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-8.8-8.4C1.8 8.4 3.8 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.2 0 5.2 3.4 3.8 6.6C19 15.7 12 20 12 20z"/></svg>Bilan<span class="long">&nbsp;de mariage</span></button>
-  <button data-tab="ressources"><svg viewBox="0 0 24 24"><path d="M7 21v-6l-2.5-3.5a2 2 0 0 1 3-2.6L10 12V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 9.5a1.5 1.5 0 0 1 3 0V12"/><path d="M16 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2"/></svg>Du'â<span class="long">&nbsp;et livres</span></button>
-  <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg>Journal</button>
-  <button data-tab="lexique"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h6M8 11h4"/></svg>Lexique</button>
+  <button data-tab="paquets" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span data-i18n="tab.paquets">Paquets</span></button>
+  <button data-tab="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="tab.quiz">Quiz</span> <span class="badge">1 850+</span></button>
+  <button data-tab="bilan"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-8.8-8.4C1.8 8.4 3.8 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.2 0 5.2 3.4 3.8 6.6C19 15.7 12 20 12 20z"/></svg><span data-i18n="tab.bilan">Bilan<span class="long">&nbsp;de mariage</span></span></button>
+  <button data-tab="ressources"><svg viewBox="0 0 24 24"><path d="M7 21v-6l-2.5-3.5a2 2 0 0 1 3-2.6L10 12V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 9.5a1.5 1.5 0 0 1 3 0V12"/><path d="M16 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2"/></svg><span data-i18n="tab.ressources">Du'â<span class="long">&nbsp;et livres</span></span></button>
+  <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg><span data-i18n="tab.journal">Journal</span></button>
+  <button data-tab="lexique"><svg viewBox="0 0 24 24"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2z"/><path d="M8 8h6M8 11h4"/></svg><span data-i18n="tab.lexique">Lexique</span></button>
 </nav>
 <main>
   <section id="paquets" class="on"><div id="deckHome"></div><div id="deckView" hidden></div></section>
@@ -498,14 +522,14 @@ footer{background:#1f4a3f;color:#efe7d6;padding:40px 16px 28px;margin-top:20px}
     <div id="mtop"></div>
     <div class="stage"><div class="flip" id="flip"><div class="fc" id="fBack"></div><div class="fc front" id="fFront"></div></div></div>
     <div class="mctl">
-      <button class="btn alt" id="mWrite"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Écrire nos réponses</button>
+      <button class="btn alt" id="mWrite"><svg class="ico" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span data-i18n="write">Écrire nos réponses</span></button>
       <button class="btn gold" id="mNext">Carte suivante</button>
-      <button class="btn ghost" id="mClose">Fermer</button>
+      <button class="btn ghost" id="mClose" data-i18n="close">Fermer</button>
     </div>
     <div class="wbox" id="wbox">
-      <textarea id="wtext" placeholder="Ce que nous avons répondu, ce que nous avons ressenti…"></textarea>
-      <button class="btn" id="wsave">Enregistrer dans le journal</button>
-      <p>Vos réponses restent uniquement sur cet ordinateur.</p>
+      <textarea id="wtext" data-i18n-ph="placeholder" placeholder="Ce que nous avons répondu, ce que nous avons ressenti…"></textarea>
+      <button class="btn" id="wsave" data-i18n="save">Enregistrer dans le journal</button>
+      <p data-i18n="localOnly">Vos réponses restent uniquement sur cet ordinateur.</p>
     </div>
   </div>
 </div>
@@ -549,21 +573,40 @@ function renderFooter(){
     youtube:'<svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15.1V8.9L15.5 12z"/></svg>',
     email:'<svg viewBox="0 0 24 24"><path d="M2 5h20v14H2zm2 2v.5l8 5 8-5V7zm16 2.8-8 5-8-5V17h16z"/></svg>'
   };
-  const lab = {instagram:"Instagram", tiktok:"TikTok", youtube:"YouTube", email:"Nous écrire"};
-  const link = k => CONFIG[k] ? `<a href="${k === "email" ? "mailto:" + esc(CONFIG[k]) : esc(CONFIG[k])}" target="_blank" rel="noopener">${ico[k]}${lab[k]}</a>` : `<span>${ico[k]}${lab[k]} · bientôt</span>`;
+  const lab = {instagram:"Instagram", tiktok:"TikTok", youtube:"YouTube", email:tr("f.write", "Nous écrire")};
+  const soon = tr("f.soon", "bientôt");
+  const link = k => CONFIG[k] ? `<a href="${k === "email" ? "mailto:" + esc(CONFIG[k]) : esc(CONFIG[k])}" target="_blank" rel="noopener">${ico[k]}${lab[k]}</a>` : `<span>${ico[k]}${lab[k]} · ${soon}</span>`;
   $("#soutien").innerHTML = `<div class="fwrap">
-    <div class="fbox"><h3>Soutenir Sakina</h3>
-      <p>Sakina est gratuit et le restera, parce que la communauté en a besoin. Si ce jeu vous a fait du bien et que cela vous fait plaisir, vous pouvez soutenir le projet par un don, du montant que vous voulez. Chaque contribution nous aide à ajouter du contenu, à faire relire les textes religieux par des savants, et à garder le site en ligne.</p>
-      <p>Qu'Allah vous récompense pour votre générosité.</p>
-      ${CONFIG.don ? `<a class="btn" href="${esc(CONFIG.don)}" target="_blank" rel="noopener">Faire un don</a>` : `<button class="btn" disabled>Faire un don · bientôt</button>`}</div>
-    <div class="fbox"><h3>Nous suivre</h3>
-      <p>Nouvelles cartes, nouveaux quiz, rappels pour les couples : suivez-nous et partagez Sakina autour de vous. Celui qui guide vers un bien a la même récompense que celui qui le fait (Muslim).</p>
+    <div class="fbox"><h3>${tr("f.supportT", "Soutenir Sakina")}</h3>
+      <p>${tr("f.support", "Sakina est gratuit et le restera, parce que la communauté en a besoin. Si ce jeu vous a fait du bien et que cela vous fait plaisir, vous pouvez soutenir le projet par un don, du montant que vous voulez. Chaque contribution nous aide à ajouter du contenu, à faire relire les textes religieux par des savants, et à garder le site en ligne.")}</p>
+      <p>${tr("f.thanks", "Qu'Allah vous récompense pour votre générosité.")}</p>
+      ${CONFIG.don ? `<a class="btn" href="${esc(CONFIG.don)}" target="_blank" rel="noopener">${tr("f.donate", "Faire un don")}</a>` : `<button class="btn" disabled>${tr("f.donate", "Faire un don")} · ${soon}</button>`}</div>
+    <div class="fbox"><h3>${tr("f.followT", "Nous suivre")}</h3>
+      <p>${tr("f.follow", "Nouvelles cartes, nouveaux quiz, rappels pour les couples : suivez-nous et partagez Sakina autour de vous. Celui qui guide vers un bien a la même récompense que celui qui le fait (Muslim).")}</p>
       <div class="socials">${["instagram","tiktok","youtube","email"].map(link).join("")}</div></div>
   </div>
-  <div class="fnote">Sakina, cartes et quiz pour les couples et les familles musulmanes. Les textes religieux sont proposés avec soin, mais pour toute question de pratique, consultez un savant de confiance.<br>Vos réponses, votre journal et vos bilans restent uniquement sur votre appareil.</div>`;
+  <div class="fnote">${tr("f.note", "Sakina, cartes et quiz pour les couples et les familles musulmanes. Les textes religieux sont proposés avec soin, mais pour toute question de pratique, consultez un savant de confiance.<br>Vos réponses, votre journal et vos bilans restent uniquement sur votre appareil.")}</div>`;
 }
 
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"), 1800); }
+
+/* ---------- langues ---------- */
+const DTR = d => (TR[LANG] && TR[LANG].decks && TR[LANG].decks[d.id]) || {};
+// en arabe, chaque paquet garde son vrai nom arabe (المقابلة, مودّة ورحمة…) ; le nom français reste au-dessus, en petit
+const dName = d => isRTL() ? d.ar : (DTR(d).name || d.name);
+const thName = th => (TR[LANG] && TR[LANG].themes && TR[LANG].themes[th.id]) || (isRTL() ? th.ar : th.name);
+const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : `${n} thèmes`;
+(function applyLang(){
+  if(!TR[LANG]) LANG = "fr";
+  const h = document.documentElement;
+  h.lang = LANG; h.dir = isRTL() ? "rtl" : "ltr";
+  $$("[data-i18n]").forEach(el => { const v = tr(el.dataset.i18n, null); if(v != null) el.innerHTML = v; });
+  $$("[data-i18n-ph]").forEach(el => { const v = tr(el.dataset.i18nPh, null); if(v != null) el.placeholder = v; });
+  // les rubriques pas encore traduites restent en français, de gauche à droite, avec une petite note
+  if(LANG !== "fr") ["quiz","bilan","ressources","journal","lexique"].forEach(id => { const s = $("#" + id); s.lang = "fr"; s.dir = "ltr"; s.classList.add("fr-only"); s.dataset.note = tr("frOnly", ""); });
+  $("#langs").innerHTML = LANGS.map(([k, n]) => `<button data-l="${k}" lang="${k}" class="${k === LANG ? "on" : ""}">${n}</button>`).join("");
+  $$("#langs button").forEach(b => b.onclick = () => { if(b.dataset.l === LANG) return; try{ localStorage.setItem("sakina-lang", JSON.stringify(b.dataset.l)); }catch(e){} location.reload(); });
+})();
 
 /* ---------- glossaire ---------- */
 const GL_IDX = new Map();
@@ -603,7 +646,9 @@ function goTab(name, then){
 }
 
 /* ---------- paquets ---------- */
-DECKS.forEach(d => { d.cards = []; let n = 0; d.themes.forEach(t => t.q.forEach(raw => { const [text, src] = raw.split("|"); d.cards.push({n:++n, deck:d, theme:t, text, src}); })); });
+// cartes traduites : la liste de la langue choisie remplace le français si elle a exactement le même nombre de cartes
+const cardsOf = th => { const L = TR[LANG] && TR[LANG].cards && TR[LANG].cards[th.id]; return L && L.length === th.q.length ? L : th.q; };
+DECKS.forEach(d => { d.cards = []; let n = 0; d.themes.forEach(t => cardsOf(t).forEach(raw => { const [text, src] = raw.split("|"); d.cards.push({n:++n, deck:d, theme:t, text, src}); })); });
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1l3.2 4.3 5.3-.8-.8 5.3L24 12l-4.3 3.2.8 5.3-5.3-.8L12 24l-3.2-4.3-5.3.8.8-5.3L0 12l4.3-3.2-.8-5.3 5.3.8z"/></svg>';
 /* Couvertures des paquets : une fenêtre en arche ouverte sur une petite scène peinte et animée */
 const ARCH = "M10 110V48Q10 14 50 3Q90 14 90 48V110Z";
@@ -810,18 +855,18 @@ function artSVG(d){
 }
 const FACE_ZL = `<svg class="fzl" aria-hidden="true"><defs><pattern id="fzl" width="22" height="22" patternUnits="userSpaceOnUse"><path d="${star8(11,11,7)}${star8(0,0,7)}${star8(22,0,7)}${star8(0,22,7)}${star8(22,22,7)}" fill="none" stroke="#dcbb72" stroke-width=".6"/></pattern></defs><rect width="100%" height="100%" fill="url(#fzl)"/></svg>`;
 function cardHTML(c){
-  const t = c.theme, d = c.deck, long = c.text.length > 118 ? " long" : "";
+  const t = c.theme, d = c.deck, long = c.text.length > 118 ? " long" : "", tag = DTR(d).tag || d.tag;
   return `<div class="card" style="--c:${t.color}">
     <div class="arch"></div>
-    <div class="band"><span class="a">${t.ar}</span><span class="t">${t.name}</span></div>
-    <div class="q${long}"><div>${d.tag ? `<span class="tag">${d.tag}</span>` : ""}${gl(c.text)}${c.src ? `<small>${gl(c.src)}</small>` : ""}</div></div>
-    <div class="foot"><span>${c.n} / ${d.cards.length}</span>${STAR}<span>${d.name}</span></div></div>`;
+    <div class="band"><span class="a">${t.ar}</span>${isRTL() ? "" : `<span class="t">${thName(t)}</span>`}</div>
+    <div class="q${long}"><div dir="auto">${tag ? `<span class="tag">${tag}</span>` : ""}${gl(c.text)}${c.src ? `<small>${gl(c.src)}</small>` : ""}</div></div>
+    <div class="foot"><span>${c.n} / ${d.cards.length}</span>${STAR}<span>${dName(d)}</span></div></div>`;
 }
 function rulesHTML(d){
   return `<div class="card rules" style="--c:${d.color}">
     <div class="arch"></div>
-    <div class="band"><span class="a">${d.ar}</span><span class="t">Règles du jeu</span></div>
-    <div class="q">${d.verse ? `<div class="verse">${d.verse.ar}</div><div class="vfr">${d.verse.fr}</div>` : ""}<ol>${d.rules.map(r => `<li>${gl(r)}</li>`).join("")}</ol></div></div>`;
+    <div class="band"><span class="a">${d.ar}</span><span class="t">${tr("rules", "Règles du jeu")}</span></div>
+    <div class="q">${d.verse ? `<div class="verse">${d.verse.ar}</div>${isRTL() ? "" : `<div class="vfr">${d.verse.fr}</div>`}` : ""}<ol>${(DTR(d).rules || d.rules).map(r => `<li>${gl(r)}</li>`).join("")}</ol></div></div>`;
 }
 /* étoile à huit branches (deux carrés croisés), utilisée par le zellige du verso */
 function star8(cx, cy, R){
@@ -834,7 +879,7 @@ const MEDAL = `<svg viewBox="0 0 100 100"><path d="${star8(50,50,48)}" fill="rgb
 function backHTML(d){
   return `<div class="card back" style="--c:${d.color}">
     <svg class="pat" viewBox="0 0 63 88" preserveAspectRatio="xMidYMid slice"><defs>${ZELLIGE}</defs><rect width="63" height="88" fill="url(#zl)"/></svg>
-    <div class="inner"><div class="med">${MEDAL}<div class="ar">${d.ar}</div></div><div class="lat">${d.name}</div><div class="sub">Sakina</div></div></div>`;
+    <div class="inner"><div class="med">${MEDAL}<div class="ar">${d.ar}</div></div><div class="lat" lang="fr">${d.name}</div><div class="sub">${isRTL() ? "سكينة" : "Sakina"}</div></div></div>`;
 }
 const AMIS_DUA = {ar:"سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ", fr:"« Gloire et louange à Toi, ô Allah. J'atteste qu'il n'y a de divinité que Toi. Je Te demande pardon et je me repens à Toi. » L'invocation de fin d'assemblée.", src:"Rapporté par At-Tirmidhî"};
 const FAM_DUA = {ar:"رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي، رَبَّنَا وَتَقَبَّلْ دُعَاءِ", fr:"« Seigneur, fais que j'accomplisse la prière, ainsi que mes descendants. Seigneur, exauce ma prière. » L'invocation d'Ibrâhîm pour sa famille.", src:"Ibrâhîm, 14:40"};
@@ -842,8 +887,8 @@ function duaHTML(d){
   const u = d.id === "amis" ? AMIS_DUA : d.id === "famille" ? FAM_DUA : DUA;
   return `<div class="card rules dua" style="--c:${d.color}">
     <div class="arch"></div>
-    <div class="band"><span class="a">دعاء</span><span class="t">Invocation</span></div>
-    <div class="q"><div class="verse big">${u.ar}</div><div class="vfr">${u.fr}<br>(${u.src})</div><div class="end">Bârak Allâhu fîkum pour ce moment partagé.</div></div></div>`;
+    <div class="band"><span class="a">دعاء</span>${isRTL() ? "" : `<span class="t">${tr("invocation", "Invocation")}</span>`}</div>
+    <div class="q"><div class="verse big">${u.ar}</div><div class="vfr">${isRTL() ? `(${(TR[LANG].duaSrc || {})[d.id] || "سورة الفرقان، الآية 74"})` : `${u.fr}<br>(${u.src})`}</div><div class="end">${tr("duaEnd", "Bârak Allâhu fîkum pour ce moment partagé.")}</div></div></div>`;
 }
 
 const HDAY = [
@@ -863,18 +908,19 @@ const HDAY = [
  ["Sois dans ce monde comme un étranger ou un passant.","Al-Bukhârî"]
 ];
 function renderDeckHome(){
-  const [ht, hs] = HDAY[Math.floor(Date.now()/86400000) % HDAY.length];
+  const HD = (TR[LANG] && TR[LANG].hday && TR[LANG].hday.length === HDAY.length) ? TR[LANG].hday : HDAY;
+  const [ht, hs] = HD[Math.floor(Date.now()/86400000) % HD.length];
   $("#deckHome").innerHTML = `
-    <div class="hday"><span class="lbl">Hadith du jour</span><p>« ${ht} »</p><small>Rapporté par ${gl(hs)}</small></div>
-    <h2 class="sec" id="decksTitle">Choisissez votre paquet</h2>
+    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>« ${ht} »</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
+    <h2 class="sec" id="decksTitle">${tr("choose", "Choisissez votre paquet")}</h2>
     <div class="deckgrid">${DECKS.map(d => `
       <button class="deckbox" data-d="${d.id}" style="--c:${d.color}">
         <span class="stk s1"></span><span class="stk s2"></span>
         <span class="dface">${FACE_ZL}${artSVG(d)}
-          <span class="dar">${d.ar}</span>
-          <span class="dname">${d.name}</span>
-          <span class="dtag">${d.tagline}</span>
-          <span class="dcount">${d.cards.length} cartes · ${d.themes.length} thèmes</span>
+          ${isRTL() ? `<span class="dar dfr" lang="fr">${d.name}</span>` : `<span class="dar">${d.ar}</span>`}
+          <span class="dname">${dName(d)}</span>
+          <span class="dtag">${DTR(d).tagline || d.tagline}</span>
+          <span class="dcount">${d.cards.length} ${tr("cards", "cartes")} · ${nThemes(d.themes.length)}</span>
         </span>
       </button>`).join("")}</div>`;
   $$(".deckbox").forEach(b => b.onclick = () => openDeckFx(b));
@@ -1483,18 +1529,18 @@ function renderDeck(){
   const soiree = D.kind !== "defis";
   $("#deckView").innerHTML = `
     <div class="dvhead" style="--c:${D.color}">
-      <button class="back" id="back">← Tous les paquets</button>
+      <button class="back" id="back">${tr("back", "← Tous les paquets")}</button>
       <div class="dvart">${artSVG(D)}</div>
-      <div><div class="dar">${D.ar}</div><h2>${D.name}</h2><p>${D.tagline}</p></div>
+      <div>${isRTL() ? `<div class="dar dfr" lang="fr">${D.name}</div>` : `<div class="dar">${D.ar}</div>`}<h2>${dName(D)}</h2><p>${DTR(D).tagline || D.tagline}</p></div>
     </div>
     <div class="chips" id="chips"></div>
     <div class="actions">
-      <button class="btn" id="draw">Tirer une carte</button>
-      ${soiree ? `<button class="btn gold" id="soiree">Soirée Sakina</button>` : ""}
-      <button class="btn alt" id="printBtn">Imprimer</button>
-      <label><input type="checkbox" id="withBacks" checked> avec les dos</label>
+      <button class="btn" id="draw">${tr("draw", "Tirer une carte")}</button>
+      ${soiree ? `<button class="btn gold" id="soiree">${tr("soiree", "Soirée Sakina")}</button>` : ""}
+      <button class="btn alt" id="printBtn">${tr("print", "Imprimer")}</button>
+      <label><input type="checkbox" id="withBacks" checked> ${tr("backs", "avec les dos")}</label>
     </div>
-    ${soiree ? `<p class="hint">Soirée Sakina : une carte de chaque thème, l'une après l'autre, conclue par une invocation.</p>` : ""}
+    ${soiree ? `<p class="hint">${tr("soireeHint", "Soirée Sakina : une carte de chaque thème, l'une après l'autre, conclue par une invocation.")}</p>` : ""}
     <div class="grid" id="grid"></div>`;
   $("#back").onclick = closeDeck;
   $("#draw").onclick = openDraw;
@@ -1503,8 +1549,8 @@ function renderDeck(){
   renderChips(); renderGrid();
 }
 function renderChips(){
-  $("#chips").innerHTML = `<button data-t="all" class="${theme==="all"?"on":""}">Tous (${D.cards.length})</button>` +
-    D.themes.map(t => `<button data-t="${t.id}" class="${theme===t.id?"on":""}"><span class="dot" style="background:${t.color}"></span>${t.name} (${t.q.length})</button>`).join("");
+  $("#chips").innerHTML = `<button data-t="all" class="${theme==="all"?"on":""}">${tr("all", "Tous")} (${D.cards.length})</button>` +
+    D.themes.map(t => `<button data-t="${t.id}" class="${theme===t.id?"on":""}"><span class="dot" style="background:${t.color}"></span>${thName(t)} (${t.q.length})</button>`).join("");
   $$("#chips button").forEach(b => b.onclick = () => { theme = b.dataset.t; renderChips(); renderGrid(); });
 }
 function renderGrid(){ $("#grid").innerHTML = (theme === "all" ? rulesHTML(D) : "") + visibleCards().map(cardHTML).join(""); }
@@ -1529,16 +1575,16 @@ function nextCard(){
   let c;
   if(M.mode === "rand"){
     if(!M.pool.length) M.pool = shuffle(visibleCards());
-    c = M.pool.pop(); $("#mtop").textContent = D.name;
-    $("#mNext").textContent = "Carte suivante";
+    c = M.pool.pop(); $("#mtop").textContent = dName(D);
+    $("#mNext").textContent = tr("next", "Carte suivante");
   } else {
     if(M.idx >= M.queue.length){
-      M.done = true; M.cur = null; $("#mtop").textContent = "Fin de la soirée";
-      $("#mNext").textContent = "Terminer"; $("#mWrite").hidden = true; flipTo(duaHTML(D)); return;
+      M.done = true; M.cur = null; $("#mtop").textContent = tr("soireeEnd", "Fin de la soirée");
+      $("#mNext").textContent = tr("finish", "Terminer"); $("#mWrite").hidden = true; flipTo(duaHTML(D)); return;
     }
     c = M.queue[M.idx++];
-    $("#mtop").innerHTML = `Soirée Sakina · ${M.idx} / ${M.queue.length}<span class="dots">${M.queue.map((_,i) => `<i class="${i < M.idx ? "on" : ""}"></i>`).join("")}</span>`;
-    $("#mNext").textContent = M.idx === M.queue.length ? "Terminer la soirée" : "Carte suivante";
+    $("#mtop").innerHTML = `${tr("soiree", "Soirée Sakina")} · ${M.idx} / ${M.queue.length}<span class="dots">${M.queue.map((_,i) => `<i class="${i < M.idx ? "on" : ""}"></i>`).join("")}</span>`;
+    $("#mNext").textContent = M.idx === M.queue.length ? tr("finishSoiree", "Terminer la soirée") : tr("next", "Carte suivante");
   }
   M.cur = c; $("#mWrite").hidden = false;
   flipTo(cardHTML(c));
@@ -1559,9 +1605,9 @@ function addJournal(entry){
 }
 $("#wsave").onclick = () => {
   const v = $("#wtext").value.trim();
-  if(!v){ toast("Écrivez quelque chose avant d'enregistrer"); $("#wtext").focus(); return; }
+  if(!v){ toast(tr("writeFirst", "Écrivez quelque chose avant d'enregistrer")); $("#wtext").focus(); return; }
   if(!M.cur) return;
-  if(addJournal({deck:M.cur.deck.name, theme:M.cur.theme.name, text:M.cur.text, answer:v})){ closeWrite(); toast("Enregistré ✓ Retrouvez-le dans l'onglet Journal"); }
+  if(addJournal({deck:dName(M.cur.deck), theme:thName(M.cur.theme), text:M.cur.text, answer:v})){ closeWrite(); toast(tr("saved", "Enregistré ✓ Retrouvez-le dans l'onglet Journal")); }
 };
 $("#modal").addEventListener("click", e => { if(e.target.id === "modal") closeModal(); });
 document.addEventListener("keydown", e => { if(e.key === "Escape"){ closeModal(); $("#pop").classList.remove("show"); } });
