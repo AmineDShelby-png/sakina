@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sakina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;600&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Markazi+Text:wght@400;500;600&family=Cormorant+Garamond:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#f6f1e9;--ink:#2a2622;--muted:#7b7168;--paper:#fffdf9;--line:#e4dacb;--back:#1f4a3f;--gold:#c9a45c;--goldd:#a5823c;--ok:#2f7d4f;--ko:#b03a3a;--soft:#f1eadf}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -20,12 +20,15 @@ nav.tabs .badge{direction:ltr;unicode-bidi:isolate}
 .langs button.on{background:var(--back);color:#fff}
 .langs button[lang="ar"]{font-family:"Markazi Text",Amiri,serif!important;font-size:1rem;line-height:1.1}
 @media (max-width:700px){.langs{position:static;width:max-content;margin:12px auto 0}}
-/* arabe : Markazi Text pour la lecture, Aref Ruqaa (écriture ruqʿa) pour les titres, Amiri pour le Coran et les noms classiques */
+/* arabe : Markazi Text pour la lecture (agrandie, car elle paraît petite à taille égale), Amiri pour les titres, le Coran et les noms classiques */
 *:lang(ar){font-family:"Markazi Text",Amiri,serif!important;letter-spacing:0!important}
 :is(.ar,.dar,.qar,.card .a,.verse):lang(ar){font-family:Amiri,serif!important}
-:is(h2,h3,.dname,#mtop,.dvhead h2):lang(ar){font-family:"Aref Ruqaa",Amiri,serif!important;font-weight:700}
+:is(h2,h3,.dname,#mtop,.dvhead h2):lang(ar){font-family:Amiri,serif!important;font-weight:700}
+html:lang(ar){font-size:118%}
+.saw{font-family:Amiri,serif!important;font-size:.82em;line-height:1;font-weight:400}
+.duacard .dar:lang(ar){font-size:1.45rem;line-height:2}
 .dfr{font-family:"Cormorant Garamond",serif!important;font-weight:600;font-size:1.05rem;color:var(--gold);letter-spacing:.02em}
-body:lang(ar){font-size:1.06rem}
+body:lang(ar){font-size:1.05rem;line-height:1.75}
 h1:lang(ar){font-family:"Cormorant Garamond",serif!important;letter-spacing:.08em!important}
 .card .q:lang(ar){font-size:12.5pt;line-height:1.6}
 .card .q.long:lang(ar){font-size:11.5pt;line-height:1.55}
@@ -603,22 +606,38 @@ const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ?
   $$("[data-i18n]").forEach(el => { const v = tr(el.dataset.i18n, null); if(v != null) el.innerHTML = v; });
   $$("[data-i18n-ph]").forEach(el => { const v = tr(el.dataset.i18nPh, null); if(v != null) el.placeholder = v; });
   // les rubriques pas encore traduites restent en français, de gauche à droite, avec une petite note
-  if(LANG !== "fr") ["quiz","bilan","ressources","journal","lexique"].forEach(id => { const s = $("#" + id); s.lang = "fr"; s.dir = "ltr"; s.classList.add("fr-only"); s.dataset.note = tr("frOnly", ""); });
+  if(LANG !== "fr") ["bilan","ressources","journal","lexique"].filter(id => !(TR[LANG].sections || []).includes(id)).forEach(id => { const s = $("#" + id); s.lang = "fr"; s.dir = "ltr"; s.classList.add("fr-only"); s.dataset.note = tr("frOnly", ""); });
   $("#langs").innerHTML = LANGS.map(([k, n]) => `<button data-l="${k}" lang="${k}" class="${k === LANG ? "on" : ""}">${n}</button>`).join("");
   $$("#langs button").forEach(b => b.onclick = () => { if(b.dataset.l === LANG) return; try{ localStorage.setItem("sakina-lang", JSON.stringify(b.dataset.l)); }catch(e){} location.reload(); });
 })();
+// en arabe, la formule ﷺ (et ﷻ) est dessinée très grande par la police de secours : on la ramène à la taille du texte
+if(isRTL()){
+  const wrapSaw = root => {
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: n => /[ﷺﷻ]/.test(n.nodeValue) && !(n.parentNode && n.parentNode.closest && n.parentNode.closest(".saw,script,style,textarea,input")) ? 1 : 3});
+    const list = []; while(w.nextNode()) list.push(w.currentNode);
+    list.forEach(n => {
+      const f = document.createDocumentFragment();
+      n.nodeValue.split(/([ﷺﷻ])/).forEach(p => { if(!p) return; if(/[ﷺﷻ]/.test(p)){ const s = document.createElement("span"); s.className = "saw"; s.textContent = p; f.appendChild(s); } else f.appendChild(document.createTextNode(p)); });
+      n.parentNode.replaceChild(f, n);
+    });
+  };
+  wrapSaw(document.body);
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if(n.nodeType === 1) wrapSaw(n); else if(n.nodeType === 3 && n.parentNode) wrapSaw(n.parentNode); }))).observe(document.body, {childList:true, subtree:true});
+}
 
 /* ---------- glossaire ---------- */
 const GL_IDX = new Map();
 GLOSS.forEach((g,i) => { if(g.auto !== false) g.w.forEach(v => GL_IDX.set(v.toLowerCase(), i)); });
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const GL_RE = new RegExp("(?<![\\p{L}\\p{M}-])(" + [...GL_IDX.keys()].sort((a,b) => b.length-a.length).map(reEsc).join("|") + ")(?![\\p{L}\\p{M}])", "giu");
+// traduction d'un mot du lexique : TR[LANG].gloss suit l'ordre de GLOSS ; en arabe, le titre devient le mot arabe et la translittération passe en dessous
+const glossT = g => { const L = TR[LANG] && TR[LANG].gloss; if(!(L && L.length === GLOSS.length)) return g; const t = L[GLOSS.indexOf(g)]; return isRTL() ? {w:[g.ar || g.w[0]], ar:g.w.join(" · "), d:t, src:g} : Object.assign({}, g, {d:t}); };
 function gl(t){ return String(t).replace(GL_RE, m => { const i = GL_IDX.get(m.toLowerCase()); return i === undefined ? m : `<span class="gl" data-g="${i}">${m}</span>`; }); }
 document.addEventListener("click", e => {
   const g = e.target.closest(".gl"), pop = $("#pop");
   if(g){
     e.stopPropagation(); e.preventDefault();
-    const d = GLOSS[g.dataset.g];
+    const d = glossT(GLOSS[g.dataset.g]);
     pop.innerHTML = `<span class="ar">${d.ar||""}</span><b>${d.w[0]}</b><p>${d.d}</p>`;
     pop.classList.add("show"); return;
   }
@@ -1633,31 +1652,33 @@ window.addEventListener("beforeprint", () => { if(D && $("#paquets").classList.c
 window.addEventListener("afterprint", () => document.body.classList.remove("printing"));
 
 /* ---------- journal ---------- */
-const fmtDate = s => { try{ return new Date(s).toLocaleDateString("fr-BE", {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return s; } };
+const fmtDate = s => { try{ return new Date(s).toLocaleDateString(LOC(), {day:"numeric", month:"long", year:"numeric"}); }catch(e){ return s; } };
+// les notes libres sont enregistrées avec des étiquettes françaises : on les traduit à l'affichage
+const jLbl = s => s === "Note libre" ? tr("j.free", s) : s === "Journal" ? tr("j.journal", s) : s;
 function renderJournal(){
   const j = store.get("journal", []);
   $("#journal").innerHTML = `<div class="jwrap">
-    <h2 class="sec">Notre journal</h2>
-    <p class="lead">${gl("Notez ici vos réponses, vos souvenirs et vos résolutions. Pendant un tirage de cartes, le bouton « ✎ Écrire nos réponses » enregistre aussi la question. Tout reste uniquement sur cet appareil. Relisez-le à votre prochain anniversaire de mariage, in shâ Allah.")}</p>
-    ${STORAGE_OK ? "" : `<div class="bcard" style="border-color:var(--ko);color:var(--ko)">${NO_STORAGE_MSG}</div>`}
-    <div class="bcard bform"><h3>Nouvelle note</h3>
-      <label for="jq">Titre ou question (facultatif)</label><input type="text" id="jq" maxlength="200" placeholder="Ex. : Notre soirée du vendredi">
-      <label for="ja">Notre note</label><textarea id="ja" placeholder="Ce que nous avons vécu, répondu, ressenti…"></textarea>
-      <div class="actions"><button class="btn" id="jadd">Ajouter au journal</button></div></div>
-    ${j.length ? `<div class="actions"><button class="btn alt" id="jexp">Télécharger le journal (.txt)</button></div>` : ""}
-    ${j.length ? j.map(e => `<article class="jent"><div class="jmeta"><span>${fmtDate(e.date)} · ${esc(e.deck)} · ${esc(e.theme)}</span><button class="link" data-del="${e.id}">Supprimer</button></div><p class="jq">${esc(e.text)}</p><p class="ja">${esc(e.answer)}</p></article>`).join("") : `<p class="empty">Le journal est encore vide.</p>`}
+    <h2 class="sec">${tr("j.title", "Notre journal")}</h2>
+    <p class="lead">${gl(tr("j.lead", "Notez ici vos réponses, vos souvenirs et vos résolutions. Pendant un tirage de cartes, le bouton « ✎ Écrire nos réponses » enregistre aussi la question. Tout reste uniquement sur cet appareil. Relisez-le à votre prochain anniversaire de mariage, in shâ Allah."))}</p>
+    ${STORAGE_OK ? "" : `<div class="bcard" style="border-color:var(--ko);color:var(--ko)">${tr("noStorage", NO_STORAGE_MSG)}</div>`}
+    <div class="bcard bform"><h3>${tr("j.new", "Nouvelle note")}</h3>
+      <label for="jq">${tr("j.q", "Titre ou question (facultatif)")}</label><input type="text" id="jq" maxlength="200" placeholder="${tr("j.qPh", "Ex. : Notre soirée du vendredi")}">
+      <label for="ja">${tr("j.a", "Notre note")}</label><textarea id="ja" placeholder="${tr("j.aPh", "Ce que nous avons vécu, répondu, ressenti…")}"></textarea>
+      <div class="actions"><button class="btn" id="jadd">${tr("j.add", "Ajouter au journal")}</button></div></div>
+    ${j.length ? `<div class="actions"><button class="btn alt" id="jexp">${tr("j.export", "Télécharger le journal (.txt)")}</button></div>` : ""}
+    ${j.length ? j.map(e => `<article class="jent"><div class="jmeta"><span>${fmtDate(e.date)} · ${esc(jLbl(e.deck))} · ${esc(jLbl(e.theme))}</span><button class="link" data-del="${e.id}">${tr("b.del", "Supprimer")}</button></div><p class="jq">${esc(jLbl(e.text))}</p><p class="ja">${esc(e.answer)}</p></article>`).join("") : `<p class="empty">${tr("j.empty", "Le journal est encore vide.")}</p>`}
   </div>`;
   $("#jadd").onclick = () => {
     const a = $("#ja").value.trim(), q = $("#jq").value.trim();
-    if(!a){ toast("Écrivez votre note avant de l'ajouter"); $("#ja").focus(); return; }
-    if(addJournal({deck:"Note libre", theme:"Journal", text:q || "Note libre", answer:a})){ toast("Ajouté au journal ✓"); renderJournal(); }
+    if(!a){ toast(tr("j.writeFirst", "Écrivez votre note avant de l'ajouter")); $("#ja").focus(); return; }
+    if(addJournal({deck:"Note libre", theme:"Journal", text:q || "Note libre", answer:a})){ toast(tr("j.added", "Ajouté au journal ✓")); renderJournal(); }
   };
   $$("#journal [data-del]").forEach(b => b.onclick = () => {
-    if(!confirm("Supprimer cette réponse du journal ?")) return;
+    if(!confirm(tr("j.delQ", "Supprimer cette réponse du journal ?"))) return;
     store.set("journal", store.get("journal", []).filter(e => String(e.id) !== b.dataset.del)); renderJournal();
   });
   if($("#jexp")) $("#jexp").onclick = () => {
-    const txt = "Journal Sakina\n\n" + j.map(e => `${fmtDate(e.date)} · ${e.deck} · ${e.theme}\nQuestion : ${e.text}\nNos réponses : ${e.answer}\n`).join("\n");
+    const txt = tr("j.file", "Journal Sakina") + "\n\n" + j.map(e => `${fmtDate(e.date)} · ${jLbl(e.deck)} · ${jLbl(e.theme)}\n${tr("j.fq", "Question")} : ${jLbl(e.text)}\n${tr("j.fa", "Nos réponses")} : ${e.answer}\n`).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
     a.download = "journal-sakina.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
@@ -1667,22 +1688,38 @@ function renderJournal(){
 /* ---------- lexique ---------- */
 function renderLexique(){
   $("#lexique").innerHTML = `<div class="lwrap">
-    <h2 class="sec">Lexique</h2>
-    <p class="lead">Les mots marqués d'un astérisque <span class="gl" data-g="${GLOSS.findIndex(g => g.w[0]==="fiqh")}">comme celui-ci</span> sont expliqués ici. Touchez-les partout dans le jeu pour voir leur définition.</p>
-    <input class="lsearch" id="lq" placeholder="Rechercher un mot…">
+    <h2 class="sec">${tr("l.title", "Lexique")}</h2>
+    <p class="lead">${trf("l.lead", "Les mots marqués d'un astérisque {ex} sont expliqués ici. Touchez-les partout dans le jeu pour voir leur définition.", {ex:`<span class="gl" data-g="${GLOSS.findIndex(g => g.w[0]==="fiqh")}">${tr("l.ex", "comme celui-ci")}</span>`})}</p>
+    <input class="lsearch" id="lq" placeholder="${tr("l.search", "Rechercher un mot…")}">
     <div id="llist"></div></div>`;
-  const list = GLOSS.slice().sort((a,b) => a.w[0].localeCompare(b.w[0], "fr"));
+  const rtl = isRTL();
+  // en arabe, on classe sans tenir compte de l'article « ال », comme dans un dictionnaire
+  const sk = s => rtl ? s.replace(/^ال/, "") : s;
+  const list = GLOSS.map(glossT).sort((a,b) => sk(a.w[0]).localeCompare(sk(b.w[0]), rtl ? "ar" : "fr"));
+  const norm = s => String(s).toLowerCase().replace(/[ً-ْٰ]/g, "");
   const draw = q => {
-    q = q.trim().toLowerCase();
-    $("#llist").innerHTML = list.filter(g => !q || g.w.some(w => w.toLowerCase().includes(q)) || g.d.toLowerCase().includes(q))
-      .map(g => `<div class="lent"><span class="ar">${g.ar||""}</span><b>${g.w[0]}</b>${g.w.length > 1 ? ` <span class="var">(${g.w.slice(1).join(", ")})</span>` : ""}<p>${g.d}</p></div>`).join("") || `<p class="empty">Aucun résultat.</p>`;
+    q = norm(q.trim());
+    $("#llist").innerHTML = list.filter(g => !q || g.w.some(w => norm(w).includes(q)) || norm(g.ar || "").includes(q) || norm(g.d).includes(q))
+      .map(g => rtl
+        ? `<div class="lent"><b>${g.w[0]}</b> <span class="var" dir="ltr">(${g.ar})</span><p>${g.d}</p></div>`
+        : `<div class="lent"><span class="ar">${g.ar||""}</span><b>${g.w[0]}</b>${g.w.length > 1 ? ` <span class="var">(${g.w.slice(1).join(", ")})</span>` : ""}<p>${g.d}</p></div>`).join("") || `<p class="empty">${tr("l.none", "Aucun résultat.")}</p>`;
   };
   $("#lq").oninput = e => draw(e.target.value); draw("");
 }
 
 /* ---------- quiz ---------- */
 const QLEN = 20;
-const LV = {1:"Facile", 2:"Moyen", 3:"Difficile"};
+const LV = {1:tr("q.l1", "Facile"), 2:tr("q.l2", "Moyen"), 3:tr("q.l3", "Difficile")};
+/* traduction du quiz : chaque catégorie traduite remplace le français si elle a exactement le même nombre de questions */
+const QTR = () => (TR[LANG] && TR[LANG].quiz) || {};
+const qTranslated = c => { const L = QTR()[c.id]; return !!(L && L.length === c.q.length); };
+const qOf = c => { const L = QTR()[c.id]; return qTranslated(c) ? c.q.map((q, i) => Object.assign({}, q, {q:L[i][0], c:L[i][1], e:L[i][2], m:L[i][3] || q.m, tr:true})) : c.q; };
+const catName = c => isRTL() ? c.ar : c.name;
+const groupName = g => (TR[LANG] && TR[LANG].groups && TR[LANG].groups[g]) || g;
+const catNote = c => (TR[LANG] && TR[LANG].notes && TR[LANG].notes[c.id]) || c.note;
+const whoList = () => { const L = TR[LANG] && TR[LANG].who; return L && L.length === WHO.length ? WHO.map((w, i) => Object.assign({}, w, L[i])) : WHO; };
+const chronoList = () => { const L = TR[LANG] && TR[LANG].chrono; return L && L.length === CHRONO.length ? CHRONO.map((s, i) => Object.assign({}, s, L[i])) : CHRONO; };
+const nQ = n => isRTL() ? `${tr("q.count", "questions")}: ${n}` : `${n} questions`;
 // Nombre de joueurs : 1 (solo) à 6, chacun son tour
 const MAXP = 6;
 let np = Math.min(MAXP, Math.max(1, store.get("np", store.get("duo", false) ? 2 : 1))), G = null;
@@ -1695,8 +1732,8 @@ function saveBest(id, pct){ const b = store.get("best", {}); if(!(b[id] >= pct))
 function bestOf(id){ const b = store.get("best", {}); const v = Object.keys(b).filter(k => k === id || k.startsWith(id + ":")).map(k => b[k]); return v.length ? Math.max(...v) : null; }
 const WHO_LEN = 10, CHRONO_LEN = 8;
 const SPECIAL = {
-  who: {pool:() => WHO, name:"Qui suis-je ?", ar:"من أنا؟", color:"#1f4a3f", unit:"personnages", per:WHO_LEN, hint:" Moins vous utilisez d'indices, plus vous marquez de points."},
-  chrono: {pool:() => CHRONO, name:"Chronologie", ar:"التسلسل الزمني", color:"#8c2f39", unit:"frises", per:CHRONO_LEN, hint:" Chaque événement bien placé rapporte un point."}
+  who: {pool:() => whoList(), name:"Qui suis-je ?", ar:"من أنا؟", color:"#1f4a3f", unit:tr("q.unitWho", "personnages"), per:WHO_LEN, hint:tr("q.hintWho", " Moins vous utilisez d'indices, plus vous marquez de points.")},
+  chrono: {pool:() => chronoList(), name:"Chronologie", ar:"التسلسل الزمني", color:"#8c2f39", unit:tr("q.unitChrono", "frises"), per:CHRONO_LEN, hint:tr("q.hintChrono", " Chaque événement bien placé rapporte un point.")}
 };
 // « mix » = tous les quiz ; « fam » = le mélange du groupe famille
 // Cases « mélange » : « mix » = tous les quiz ; les autres complètent un groupe pour qu'il compte 3 ou 6 cases
@@ -1712,16 +1749,19 @@ function showLevels(id){
   const cats = catsOf(id);
   const pool = sp ? sp.pool() : cats.flatMap(c => c.q), cnt = l => pool.filter(q => q.d === l).length, b = store.get("best", {});
   const mx = MIXES[id];
-  const name = sp ? sp.name : mx ? mx.name : cats[0].name;
+  const frName = sp ? sp.name : mx ? mx.name : cats[0].name;
   const color = sp ? sp.color : mx ? mx.color : cats[0].color;
   const ar = sp ? sp.ar : mx ? mx.ar : cats[0].ar;
-  const unit = sp ? sp.unit : "questions", per = sp ? sp.per : QLEN;
-  const rec = k => b[k] != null ? ` · record ${b[k]} %` : "";
-  $("#qwrap").innerHTML = `<button class="link" id="quit">← Tous les quiz</button>
-    <div class="qbox lvlbox" style="--c:${color}"><span class="qar">${ar}</span><h2>${name}</h2>
-      <p class="lead">${pool.length} ${unit} en tout. À chaque partie, ${per} ${unit} sont tirés au hasard dans le niveau choisi.${sp ? sp.hint : ""}</p>
-      <div class="levels">${[1,2,3].map(l => `<button class="lvl" data-l="${l}"><span class="stars">${"★".repeat(l)}${"☆".repeat(3-l)}</span><b>${LV[l]}</b><small>${cnt(l)} ${unit}${rec(id+":"+l)}</small></button>`).join("")}
-        <button class="lvl" data-l="0"><span class="stars">✦</span><b>Tous niveaux</b><small>${pool.length} ${unit}${rec(id)}</small></button></div>
+  const [top, name] = isRTL() ? [frName, ar] : [ar, frName];
+  const unit = sp ? sp.unit : tr("q.unitQ", "questions"), per = sp ? sp.per : QLEN;
+  const rec = k => b[k] != null ? ` · ${tr("q.record", "record")} ${b[k]} %` : "";
+  const lead = isRTL() ? `${tr("q.total", "المجموع")}: ${pool.length}. ${tr("q.perGame", "في كل جولة تُسحب عشوائيًا من المستوى المختار")}: ${per}.${sp ? sp.hint : ""}`
+    : `${pool.length} ${unit} en tout. À chaque partie, ${per} ${unit} sont tirés au hasard dans le niveau choisi.${sp ? sp.hint : ""}`;
+  $("#qwrap").innerHTML = `<button class="link" id="quit">${tr("q.allQuiz", "← Tous les quiz")}</button>
+    <div class="qbox lvlbox" style="--c:${color}"><span class="qar" ${isRTL() ? 'lang="fr"' : ""}><bdi>${top}</bdi></span><h2>${name}</h2>
+      <p class="lead">${lead}</p>
+      <div class="levels">${[1,2,3].map(l => `<button class="lvl" data-l="${l}"><span class="stars">${"★".repeat(l)}${"☆".repeat(3-l)}</span><b>${LV[l]}</b><small>${isRTL() ? cnt(l) : `${cnt(l)} ${unit}`}${rec(id+":"+l)}</small></button>`).join("")}
+        <button class="lvl" data-l="0"><span class="stars">✦</span><b>${tr("q.allLevels", "Tous niveaux")}</b><small>${isRTL() ? pool.length : `${pool.length} ${unit}`}${rec(id)}</small></button></div>
     </div>`;
   $("#quit").onclick = quizHome;
   $$("#qwrap .lvl").forEach(x => x.onclick = () => start(id, +x.dataset.l));
@@ -1730,18 +1770,21 @@ function quizHome(){
   G = null;
   const groups = [...new Set(QUIZ.map(c => c.group))], b = store.get("best", {});
   const total = QUIZ.reduce((s,c) => s + c.q.length, 0);
-  const tile = (id, name, ar, color, sub) => { const r = bestOf(id); return `<button class="qcat" data-q="${id}" style="--c:${color}"><span class="qar">${ar}</span><b>${name}</b><small>${sub}${r != null ? ` · record ${r} %` : ""}</small></button>`; };
+  // en arabe : le nom arabe en grand, le nom français en petit au-dessus ; une case encore en français le signale
+  const tile = (id, name, ar, color, sub, fr) => { const r = bestOf(id); const [top, big] = isRTL() ? [name, ar] : [ar, name];
+    return `<button class="qcat" data-q="${id}" style="--c:${color}"><span class="qar" ${isRTL() ? 'lang="fr"' : ""}><bdi>${top}</bdi></span><b>${big}</b><small>${sub}${r != null ? ` · ${tr("q.record", "record")} ${r} %` : ""}${fr ? ` · ${tr("q.frNow", "")}` : ""}</small></button>`; };
+  const isFr = cats => isRTL() && !cats.every(qTranslated);
   $("#qwrap").innerHTML = `
-    <div class="mode"><span class="mlabel">Joueurs</span>${Array.from({length: MAXP}, (_, i) => `<button data-n="${i + 1}" class="${np === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>
-    <p class="mhint">${multi() ? `${np} joueurs, chacun son tour : les questions sont réparties à parts égales.` : "Seul : battez votre record."}</p>
+    <div class="mode"><span class="mlabel">${tr("q.players", "Joueurs")}</span>${Array.from({length: MAXP}, (_, i) => `<button data-n="${i + 1}" class="${np === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>
+    <p class="mhint">${multi() ? (isRTL() ? `${tr("q.nPlayers", "عدد اللاعبين")}: ${np}. ${tr("q.turns", "")}` : `${np} joueurs, chacun son tour : les questions sont réparties à parts égales.`) : tr("q.solo", "Seul : battez votre record.")}</p>
     ${multi() ? `<div class="names">${names.slice(0, np).map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="20" aria-label="Prénom du joueur ${i + 1}">`).join("")}</div>` : ""}
-    <h2 class="sec">Modes spéciaux</h2>
+    <h2 class="sec">${tr("q.special", "Modes spéciaux")}</h2>
     <div class="qcats">
-      ${tile("who","Qui suis-je ?","من أنا؟","#1f4a3f",`${WHO.length} personnages, 4 indices chacun`)}
-      ${tile("chrono","Chronologie","التسلسل الزمني","#8c2f39",`${CHRONO.length} frises à remettre dans l'ordre`)}
-      ${tile("mix","Grand mélange","منوّع","#5a4a3a",`${total} questions`)}
+      ${tile("who","Qui suis-je ?","من أنا؟","#1f4a3f", isRTL() ? `${tr("q.unitWho", "")}: ${WHO.length}، ${tr("q.fourClues", "")}` : `${WHO.length} personnages, 4 indices chacun`, isRTL() && whoList() === WHO)}
+      ${tile("chrono","Chronologie","التسلسل الزمني","#8c2f39", isRTL() ? `${tr("q.unitChrono", "")}: ${CHRONO.length}، ${tr("q.toOrder", "")}` : `${CHRONO.length} frises à remettre dans l'ordre`, isRTL() && chronoList() === CHRONO)}
+      ${tile("mix","Grand mélange","منوّع","#5a4a3a", nQ(total), isFr(QUIZ))}
     </div>
-    ${groups.map(g => `<h2 class="sec">${g}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, m.name, m.ar, m.color, `${catsOf(k).reduce((s,c) => s + c.q.length, 0)} questions, ${m.sub}`)).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, c.name, c.ar, c.color, `${c.q.length} questions`)).join("")}</div>`).join("")}`;
+    ${groups.map(g => `<h2 class="sec">${groupName(g)}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, m.name, m.ar, m.color, isRTL() ? `${nQ(catsOf(k).reduce((s,c) => s + c.q.length, 0))}، ${(TR[LANG].mixSub || {})[k] || ""}` : `${catsOf(k).reduce((s,c) => s + c.q.length, 0)} questions, ${m.sub}`, isFr(catsOf(k)))).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, c.name, c.ar, c.color, nQ(c.q.length), isFr([c]))).join("")}</div>`).join("")}`;
   $$("#qwrap .mode button").forEach(x => x.onclick = () => { np = +x.dataset.n; store.set("np", np); quizHome(); });
   $$("#qwrap .names input").forEach(inp => inp.oninput = e => { const i = +inp.dataset.i; names[i] = e.target.value.trim() || ("Joueur " + (i + 1)); store.set("names", names); });
   $$("#qwrap .qcat").forEach(x => x.onclick = () => showLevels(x.dataset.q));
@@ -1750,13 +1793,13 @@ function start(id, lvl){
   lvl = lvl || 0;
   // nombre de questions : un multiple du nombre de joueurs, pour que chacun en ait autant
   const take = (pool, len, min) => { let n = Math.min(pool.length, perPlayer(len, min) * np); n -= n % np; return shuffle(pool).slice(0, Math.max(n, Math.min(np, pool.length))); };
-  if(id === "who"){ const pool = lvl ? WHO.filter(w => w.d === lvl) : WHO; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:"Qui suis-je ?"}; }
-  else if(id === "chrono"){ const pool = lvl ? CHRONO.filter(c => c.d === lvl) : CHRONO; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:"Chronologie"}; }
+  if(id === "who"){ const W = whoList(), pool = lvl ? W.filter(w => w.d === lvl) : W; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:isRTL() ? "من أنا؟" : "Qui suis-je ?"}; }
+  else if(id === "chrono"){ const C = chronoList(), pool = lvl ? C.filter(c => c.d === lvl) : C; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:isRTL() ? "التسلسل الزمني" : "Chronologie"}; }
   else {
     const cats = catsOf(id);
-    let pool = cats.flatMap(c => c.q.map(q => Object.assign({}, q, {cat:c})));
+    let pool = cats.flatMap(c => qOf(c).map(q => Object.assign({}, q, {cat:c})));
     if(lvl) pool = pool.filter(q => q.d === lvl);
-    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? MIXES[id].name : cats[0].name};
+    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? (isRTL() ? MIXES[id].ar : MIXES[id].name) : catName(cats[0])};
   }
   Object.assign(G, {id: lvl ? id + ":" + lvl : id, base:id, lvl, i:0, np, score:Array(np).fill(0)});
   render();
@@ -1764,28 +1807,29 @@ function start(id, lvl){
 const cur = () => G.i % G.np;
 function render(){ ({mcq:showMCQ, who:showWho, chrono:showChrono})[G.type](); $("#quit").onclick = quizHome; $("#qwrap").scrollIntoView({behavior:"smooth", block:"start"}); }
 function topBar(label){
-  if(G.np < 2) return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span><span>Score : ${G.score[0]}</span></div>`;
-  return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span><span class="turn">Au tour de ${esc(names[cur()])}</span></div>
+  if(G.np < 2) return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span><span>${tr("q.score", "Score :")} ${G.score[0]}</span></div>`;
+  return `<div class="qtop"><span>${label} · ${G.i+1} / ${G.qs.length}</span><span class="turn">${tr("q.turnOf", "Au tour de")} ${esc(names[cur()])}</span></div>
     <div class="pscores">${G.score.map((s, k) => `<span class="${k === cur() ? "on" : ""}">${esc(names[k])} <b>${s}</b></span>`).join("")}</div>`;
 }
 function nextBtn(){
   const last = G.i === G.qs.length - 1;
-  $("#qnext").innerHTML = `<button class="btn">${last ? "Voir le résultat" : "Suivant"}</button>`;
+  $("#qnext").innerHTML = `<button class="btn">${last ? tr("q.result", "Voir le résultat") : tr("q.next", "Suivant")}</button>`;
   $("#qnext button").onclick = () => { if(last) showScore(); else { G.i++; render(); } };
 }
-function explain(ok, html){ $("#expl").innerHTML = `<b class="${ok ? "g" : "r"}">${ok === true ? "Bonne réponse !" : ok === false ? "Pas tout à fait." : ""}</b> ${html}`; $("#expl").classList.add("show"); nextBtn(); }
+function explain(ok, html){ $("#expl").innerHTML = `<b class="${ok ? "g" : "r"}">${ok === true ? tr("q.good", "Bonne réponse !") : ok === false ? tr("q.bad", "Pas tout à fait.") : ""}</b> <span dir="auto">${html}</span>`; $("#expl").classList.add("show"); nextBtn(); }
 function madhabTable(m){
-  const rows = [["ma","Malikite ★"],["ha","Hanafite"],["sh","Shafi'ite"],["hb","Hanbalite"]];
-  return `<table class="mt"><caption>L'avis des quatre écoles</caption>${rows.map(([k,l]) => `<tr class="${k==="ma"?"me":""}"><th>${l}</th><td>${gl(m[k])}</td></tr>`).join("")}</table>`;
+  const rows = [["ma",tr("q.mMa", "Malikite ★")],["ha",tr("q.mHa", "Hanafite")],["sh",tr("q.mSh", "Shafi'ite")],["hb",tr("q.mHb", "Hanbalite")]];
+  return `<table class="mt"><caption>${tr("q.mCap", "L'avis des quatre écoles")}</caption>${rows.map(([k,l]) => `<tr class="${k==="ma"?"me":""}"><th>${l}</th><td dir="auto">${gl(m[k])}</td></tr>`).join("")}</table>`;
 }
+const LETTERS = () => isRTL() ? "أبجد" : "ABCD";
 function showMCQ(){
-  const q = G.qs[G.i], c = q.cat, opts = shuffle(q.c.map((t,k) => ({t, ok:k===0})));
-  $("#qwrap").innerHTML = `<button class="link" id="quit">← Quitter le quiz</button>
-    <div class="qbox" style="--c:${c.color}">${topBar(c.name + ` · <span class="stars">${"★".repeat(q.d)}</span>`)}
-      <div class="qtext">${gl(q.q)}</div>
-      <div class="opts">${opts.map((o,k) => `<button data-k="${k}"><span class="lt">${"ABCD"[k]}</span><span>${o.t}</span></button>`).join("")}</div>
+  const q = G.qs[G.i], c = q.cat, opts = shuffle(q.c.map((t,k) => ({t, ok:k===0}))), note = catNote(c);
+  $("#qwrap").innerHTML = `<button class="link" id="quit">${tr("q.quit", "← Quitter le quiz")}</button>
+    <div class="qbox" style="--c:${c.color}">${topBar(catName(c) + ` · <span class="stars">${"★".repeat(q.d)}</span>`)}
+      <div class="qtext" dir="auto">${gl(q.q)}</div>
+      <div class="opts">${opts.map((o,k) => `<button data-k="${k}"><span class="lt">${LETTERS()[k]}</span><span dir="auto">${o.t}</span></button>`).join("")}</div>
       <div class="expl" id="expl"></div><div class="qnext" id="qnext"></div>
-    </div>${c.note ? `<p class="note">${c.note}</p>` : ""}`;
+    </div>${note ? `<p class="note">${note}</p>` : ""}`;
   $$("#qwrap .opts button").forEach(b => b.onclick = () => {
     const ch = opts[b.dataset.k];
     $$("#qwrap .opts button").forEach((x,k) => { x.disabled = true; if(opts[k].ok) x.classList.add("ok"); });
@@ -1795,16 +1839,16 @@ function showMCQ(){
 }
 function showWho(){
   const w = G.qs[G.i], opts = shuffle([w.a, ...w.o]); let shown = 1;
-  $("#qwrap").innerHTML = `<button class="link" id="quit">← Quitter le quiz</button>
-    <div class="qbox" style="--c:#1f4a3f">${topBar("Qui suis-je ?")}
+  $("#qwrap").innerHTML = `<button class="link" id="quit">${tr("q.quit", "← Quitter le quiz")}</button>
+    <div class="qbox" style="--c:#1f4a3f">${topBar(G.name)}
       <ol class="clues" id="clues"></ol>
-      <div class="whobar"><span id="pts"></span><button class="btn alt sm" id="more">Indice suivant (−1 point)</button></div>
-      <div class="opts">${opts.map((o,k) => `<button data-k="${k}"><span class="lt">${"ABCD"[k]}</span><span>${o}</span></button>`).join("")}</div>
+      <div class="whobar"><span id="pts"></span><button class="btn alt sm" id="more">${tr("q.moreClue", "Indice suivant (−1 point)")}</button></div>
+      <div class="opts">${opts.map((o,k) => `<button data-k="${k}"><span class="lt">${LETTERS()[k]}</span><span dir="auto">${o}</span></button>`).join("")}</div>
       <div class="expl" id="expl"></div><div class="qnext" id="qnext"></div>
     </div>`;
   const draw = () => {
-    $("#clues").innerHTML = w.k.slice(0, shown).map((k,i) => `<li><span class="ci">Indice ${i+1}</span>${gl(k)}</li>`).join("");
-    $("#pts").textContent = `${5-shown} point${5-shown > 1 ? "s" : ""} en jeu`;
+    $("#clues").innerHTML = w.k.slice(0, shown).map((k,i) => `<li><span class="ci">${tr("q.clue", "Indice")} ${i+1}</span><span dir="auto">${gl(k)}</span></li>`).join("");
+    $("#pts").textContent = isRTL() ? `${tr("q.ptsAtStake", "النقاط الممكنة")}: ${5-shown}` : `${5-shown} point${5-shown > 1 ? "s" : ""} en jeu`;
     $("#more").hidden = shown >= 4;
   };
   draw();
@@ -1815,17 +1859,17 @@ function showWho(){
     $$("#qwrap .opts button").forEach((x,k) => { x.disabled = true; if(opts[k] === w.a) x.classList.add("ok"); });
     if(!ok) b.classList.add("ko");
     G.score[cur()] += pts;
-    $("#pts").textContent = ok ? `+${pts} point${pts > 1 ? "s" : ""}` : "0 point";
-    explain(ok, gl(w.e) + (w.y ? `<div class="why"><b>Pourquoi ces indices ?</b><ol>${w.y.map((y,i) => `<li><em>${gl(w.k[i])}</em><br>${gl(y)}</li>`).join("")}</ol></div>` : ""));
+    $("#pts").textContent = isRTL() ? `${tr("q.pts", "النقاط")}: ${ok ? "+" + pts : 0}` : (ok ? `+${pts} point${pts > 1 ? "s" : ""}` : "0 point");
+    explain(ok, gl(w.e) + (w.y ? `<div class="why"><b>${tr("q.why", "Pourquoi ces indices ?")}</b><ol>${w.y.map((y,i) => `<li><em>${gl(w.k[i])}</em><br>${gl(y)}</li>`).join("")}</ol></div>` : ""));
   });
 }
 function showChrono(){
   const s = G.qs[G.i], items = shuffle(s.items.map((it,k) => ({t:it[0], k}))); let order = [];
-  $("#qwrap").innerHTML = `<button class="link" id="quit">← Quitter le quiz</button>
-    <div class="qbox" style="--c:#8c2f39">${topBar("Chronologie")}
-      <div class="qtext"><b>${gl(s.t)}</b><br><span style="font-size:.9rem;color:var(--muted)">Touchez les événements du plus ancien au plus récent.</span></div>
-      <div class="opts chrono" id="chi">${items.map((it,i) => `<button data-i="${i}"><span class="num"></span><span>${it.t}</span></button>`).join("")}</div>
-      <div class="whobar"><button class="btn alt sm" id="reset">Recommencer</button><button class="btn sm" id="check" disabled>Valider</button></div>
+  $("#qwrap").innerHTML = `<button class="link" id="quit">${tr("q.quit", "← Quitter le quiz")}</button>
+    <div class="qbox" style="--c:#8c2f39">${topBar(G.name)}
+      <div class="qtext" dir="auto"><b>${gl(s.t)}</b><br><span style="font-size:.9rem;color:var(--muted)">${tr("q.chronoHow", "Touchez les événements du plus ancien au plus récent.")}</span></div>
+      <div class="opts chrono" id="chi">${items.map((it,i) => `<button data-i="${i}"><span class="num"></span><span dir="auto">${it.t}</span></button>`).join("")}</div>
+      <div class="whobar"><button class="btn alt sm" id="reset">${tr("q.reset", "Recommencer")}</button><button class="btn sm" id="check" disabled>${tr("q.check", "Valider")}</button></div>
       <div class="expl" id="expl"></div><div class="qnext" id="qnext"></div>
     </div>`;
   const btns = $$("#chi button");
@@ -1837,7 +1881,7 @@ function showChrono(){
     order.forEach((i,pos) => { const ok = items[i].k === pos; if(ok) good++; btns[i].classList.remove("sel"); btns[i].classList.add(ok ? "ok" : "ko"); });
     btns.forEach(b => b.disabled = true); $("#reset").disabled = true; $("#check").disabled = true;
     G.score[cur()] += good;
-    $("#expl").innerHTML = `<b class="${good === 4 ? "g" : "r"}">${good} / 4 bien placé${good > 1 ? "s" : ""}.</b><ol class="corr">${s.items.map(it => `<li><b>${it[1]}</b> · ${gl(it[0])}</li>`).join("")}</ol>${gl(s.e)}`;
+    $("#expl").innerHTML = `<b class="${good === 4 ? "g" : "r"}">${isRTL() ? `${tr("q.wellPlaced", "في مكانها الصحيح")}: ${good} / 4` : `${good} / 4 bien placé${good > 1 ? "s" : ""}.`}</b><ol class="corr" dir="auto">${s.items.map(it => `<li><b>${it[1]}</b> · ${gl(it[0])}</li>`).join("")}</ol><span dir="auto">${gl(s.e)}</span>`;
     $("#expl").classList.add("show"); nextBtn();
   };
 }
@@ -1849,17 +1893,17 @@ function showScore(){
     const rank = G.score.map((s, k) => ({s, k})).sort((a, b) => b.s - a.s);
     const top = rank[0].s, winners = rank.filter(r => r.s === top);
     big = `<ol class="ranking">${rank.map(r => `<li class="${r.s === top ? "win" : ""}"><span>${esc(names[r.k])}</span><b>${r.s} / ${per}</b></li>`).join("")}</ol>`;
-    msg = winners.length === G.np ? "Égalité parfaite, bârak Allâhu fîkum !"
-      : winners.length > 1 ? `Ex aequo : ${winners.map(w => esc(names[w.k])).join(" et ")}. Revanche ?`
-      : `${esc(names[winners[0].k])} l'emporte. Revanche ?`;
+    msg = winners.length === G.np ? tr("q.tieAll", "Égalité parfaite, bârak Allâhu fîkum !")
+      : winners.length > 1 ? `${tr("q.tie", "Ex aequo :")} ${winners.map(w => esc(names[w.k])).join(tr("q.and", " et "))}. ${tr("q.revenge", "Revanche ?")}`
+      : `${isRTL() ? `${tr("q.winner", "الفائز")}: ${esc(names[winners[0].k])}` : `${esc(names[winners[0].k])} l'emporte`}. ${tr("q.revenge", "Revanche ?")}`;
   } else {
     const pct = Math.round(G.score[0] / per * 100); saveBest(G.id, pct);
     big = `${G.score[0]} / ${per}`;
-    msg = pct >= 90 ? "Mâ shâ' Allâh, excellent !" : pct >= 60 ? "Très bien, continuez comme ça !" : "Chaque erreur est une leçon. On recommence ?";
+    msg = pct >= 90 ? tr("q.excellent", "Mâ shâ' Allâh, excellent !") : pct >= 60 ? tr("q.veryGood", "Très bien, continuez comme ça !") : tr("q.lesson", "Chaque erreur est une leçon. On recommence ?");
   }
   const base = G.base, lvl = G.lvl;
   $("#qwrap").innerHTML = `<div class="qbox score" style="--c:#1f4a3f"><div class="big">${big}</div><p>${gl(msg)}</p>
-    <div class="actions"><button class="btn" id="again">Rejouer avec de nouvelles questions</button><button class="btn alt" id="lvl">Changer de niveau</button><button class="btn alt" id="home">Autre quiz</button></div></div>`;
+    <div class="actions"><button class="btn" id="again">${tr("q.again", "Rejouer avec de nouvelles questions")}</button><button class="btn alt" id="lvl">${tr("q.changeLvl", "Changer de niveau")}</button><button class="btn alt" id="home">${tr("q.other", "Autre quiz")}</button></div></div>`;
   $("#again").onclick = () => start(base, lvl);
   if($("#lvl")) $("#lvl").onclick = () => showLevels(base);
   $("#home").onclick = quizHome;

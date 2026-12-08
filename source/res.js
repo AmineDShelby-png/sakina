@@ -81,14 +81,21 @@ const BOOKS = [
 ];
 const BOOK_CATS = [["bases","Les bases"],["sira","La Sîra"],["mariage","Mariage et couple"],["enfants","Éducation des enfants"],["maliki","Fiqh malikite"]];
 
+// traductions : TR[LANG].duas et TR[LANG].books suivent l'ordre exact des listes françaises
+const RT = k => { const L = TR[LANG] && TR[LANG][k], F = k === "duas" ? DUAS : BOOKS; return L && L.length === F.length ? L : null; };
+const duaT = d => { const L = RT("duas"); return L ? Object.assign({}, d, L[DUAS.indexOf(d)], {tr:"", fr:""}) : d; };
+const bookT = b => { const L = RT("books"); return L ? Object.assign({}, b, L[BOOKS.indexOf(b)]) : b; };
+const resCat = (cats, k) => ((TR[LANG] && TR[LANG].resCats) || {})[k] || cats.find(c => c[0] === k)[1];
+const LVL = {"Débutant":[1,"r.l1"], "Intermédiaire":[2,"r.l2"], "Avancé":[3,"r.l3"]};
+
 let RES_TAB = "dua", RES_CAT = "all";
 function copyText(txt){
-  try{ navigator.clipboard.writeText(txt).then(() => toast("Copié ✓ Vous pouvez le coller dans un message"), () => fallbackCopy(txt)); }
+  try{ navigator.clipboard.writeText(txt).then(() => toast(tr("r.copied", "Copié ✓ Vous pouvez le coller dans un message")), () => fallbackCopy(txt)); }
   catch(e){ fallbackCopy(txt); }
 }
 function fallbackCopy(txt){
   const t = document.createElement("textarea"); t.value = txt; document.body.appendChild(t); t.select();
-  try{ document.execCommand("copy"); toast("Copié ✓"); }catch(e){ toast("Copie impossible sur ce navigateur"); }
+  try{ document.execCommand("copy"); toast(tr("r.copiedShort", "Copié ✓")); }catch(e){ toast(tr("r.noCopy", "Copie impossible sur ce navigateur")); }
   t.remove();
 }
 function renderRessources(){
@@ -96,29 +103,29 @@ function renderRessources(){
   const cats = RES_TAB === "dua" ? DUA_CATS : BOOK_CATS;
   const list = (RES_TAB === "dua" ? DUAS : BOOKS).filter(x => RES_CAT === "all" || x.cat === RES_CAT);
   el.innerHTML = `<div class="rwrap">
-    <h2 class="sec">Du'â et livres</h2>
-    <div class="mode"><button data-rt="dua" class="${RES_TAB==="dua"?"on":""}">🤲 Invocations du mariage</button><button data-rt="books" class="${RES_TAB==="books"?"on":""}">📚 Livres conseillés</button></div>
+    <h2 class="sec">${tr("r.title", "Du'â et livres")}</h2>
+    <div class="mode"><button data-rt="dua" class="${RES_TAB==="dua"?"on":""}">🤲 ${tr("r.duaTab", "Invocations du mariage")}</button><button data-rt="books" class="${RES_TAB==="books"?"on":""}">📚 ${tr("r.bookTab", "Livres conseillés")}</button></div>
     <p class="lead">${RES_TAB === "dua"
-      ? gl("Des invocations tirées du Coran et de la Sunna, pour chaque étape : avant le mariage, le jour du mariage, la vie de couple, les enfants. Les sources sont indiquées ; Al-Bukhârî et le Muwatta' en priorité.")
-      : gl("Une sélection pour apprendre les bases, connaître le Prophète ﷺ et réussir son mariage. Préférez des traductions reconnues, et demandez conseil à un imam ou un enseignant de confiance.")}</p>
-    <div class="chips"><button data-rc="all" class="${RES_CAT==="all"?"on":""}">Tout</button>${cats.map(([k,l]) => `<button data-rc="${k}" class="${RES_CAT===k?"on":""}">${l}</button>`).join("")}</div>
-    ${RES_TAB === "dua" ? list.map((d,i) => `<article class="duacard">
-        <div class="dhead"><span class="dcat">${DUA_CATS.find(c => c[0]===d.cat)[1]}</span><h3>${d.t}</h3></div>
+      ? gl(tr("r.duaLead", "Des invocations tirées du Coran et de la Sunna, pour chaque étape : avant le mariage, le jour du mariage, la vie de couple, les enfants. Les sources sont indiquées ; Al-Bukhârî et le Muwatta' en priorité."))
+      : gl(tr("r.bookLead", "Une sélection pour apprendre les bases, connaître le Prophète ﷺ et réussir son mariage. Préférez des traductions reconnues, et demandez conseil à un imam ou un enseignant de confiance."))}</p>
+    <div class="chips"><button data-rc="all" class="${RES_CAT==="all"?"on":""}">${tr("all", "Tout")}</button>${cats.map(([k]) => `<button data-rc="${k}" class="${RES_CAT===k?"on":""}">${resCat(cats, k)}</button>`).join("")}</div>
+    ${RES_TAB === "dua" ? list.map(d0 => { const d = duaT(d0); return `<article class="duacard">
+        <div class="dhead"><span class="dcat">${resCat(DUA_CATS, d.cat)}</span><h3>${d.t}</h3></div>
         <p class="dar" lang="ar" dir="rtl">${d.ar}</p>
         ${d.tr ? `<p class="dtr">${d.tr}</p>` : ""}
-        <p class="dfr">« ${d.fr} »</p>
-        <div class="dfoot"><span class="dsrc">${gl(d.src)}</span><button class="btn alt sm" data-copy="${DUAS.indexOf(d)}">Copier</button></div>
+        ${d.fr ? `<p class="dfr">« ${d.fr} »</p>` : ""}
+        <div class="dfoot"><span class="dsrc">${gl(d.src)}</span><button class="btn alt sm" data-copy="${DUAS.indexOf(d0)}">${tr("r.copy", "Copier")}</button></div>
         ${d.note ? `<p class="dnote">${gl(d.note)}</p>` : ""}
-      </article>`).join("")
-    : `<div class="books">${list.map(b => `<article class="book">
-        <span class="blvl l-${b.lvl === "Débutant" ? 1 : b.lvl === "Intermédiaire" ? 2 : 3}">${b.lvl}</span>
-        <span class="dcat">${BOOK_CATS.find(c => c[0]===b.cat)[1]}</span>
+      </article>`; }).join("")
+    : `<div class="books">${list.map(b0 => { const b = bookT(b0), L = LVL[b0.lvl] || [3, "r.l3"]; return `<article class="book">
+        <span class="blvl l-${L[0]}">${tr(L[1], b0.lvl)}</span>
+        <span class="dcat">${resCat(BOOK_CATS, b.cat)}</span>
         <h3>${b.t}</h3><p class="bauth">${b.a}</p><p>${gl(b.why)}</p>
-        ${CONFIG.librairie ? `<a class="btn alt sm" href="${esc(CONFIG.librairie)}" target="_blank" rel="noopener">Où l'acheter</a>` : ""}
-      </article>`).join("")}</div>
-      <p class="note">${CONFIG.librairie ? "" : "Des liens vers une librairie partenaire seront ajoutés prochainement. En attendant, ces livres se trouvent dans les librairies islamiques et en ligne. "}Cette sélection est indicative : faites-la valider par une personne de science.</p>`}
+        ${CONFIG.librairie ? `<a class="btn alt sm" href="${esc(CONFIG.librairie)}" target="_blank" rel="noopener">${tr("r.buy", "Où l'acheter")}</a>` : ""}
+      </article>`; }).join("")}</div>
+      <p class="note">${CONFIG.librairie ? "" : tr("r.noShop", "Des liens vers une librairie partenaire seront ajoutés prochainement. En attendant, ces livres se trouvent dans les librairies islamiques et en ligne. ")}${tr("r.check", "Cette sélection est indicative : faites-la valider par une personne de science.")}</p>`}
   </div>`;
   $$("#ressources [data-rt]").forEach(b => b.onclick = () => { RES_TAB = b.dataset.rt; RES_CAT = "all"; renderRessources(); });
   $$("#ressources [data-rc]").forEach(b => b.onclick = () => { RES_CAT = b.dataset.rc; renderRessources(); });
-  $$("#ressources [data-copy]").forEach(b => b.onclick = () => { const d = DUAS[+b.dataset.copy]; copyText(`${d.t}\n\n${d.ar}\n\n${d.tr ? d.tr + "\n\n" : ""}« ${d.fr} »\n(${d.src})\n\nSakina`); });
+  $$("#ressources [data-copy]").forEach(b => b.onclick = () => { const d = duaT(DUAS[+b.dataset.copy]); copyText(`${d.t}\n\n${d.ar}\n\n${d.tr ? d.tr + "\n\n" : ""}${d.fr ? "« " + d.fr + " »\n" : ""}(${d.src})\n\n${tr("r.sign", "Sakina")}`); });
 }

@@ -5,7 +5,7 @@ const honor = (() => {
   const L = "\\p{L}\\p{M}";
   // [motif du nom, titre, exclusions supplémentaires après le nom]
   const RULES = [
-    ...["Âdam","Idrîs","Nûh","Hûd(?! et ses sœurs|, Ash-Shu'arâ')","Sâlih","Ibrâhîm(?!, né|, fils de Mâriya|, le fils du Prophète| sont tous)","Lût","Ismâ'îl","Ishâq","Ya'qûb","Yûsuf","Ayyûb","Shu'ayb","Mûsâ","Hârûn","Dhû al-Kifl","Dâwûd","Sulaymân","Ilyâs","Al-Yasa'","Yûnus","Zakariyyâ","Yahyâ","'Îsâ"].map(n => [n, HON.m]),
+    ...["Âdam","Idrîs","Nûh","Hûd(?! et ses sœurs|, Ash-Shu'arâ')","Sâlih(?! a rapporté)","Ibrâhîm(?!, né|, fils de Mâriya|, le fils du Prophète| sont tous)","Lût","Ismâ'îl(?!, lui-même savant)","Ishâq","Ya'qûb","Yûsuf","Ayyûb","Shu'ayb","Mûsâ","Hârûn","Dhû al-Kifl","Dâwûd","Sulaymân","Ilyâs","Al-Yasa'","Yûnus","Zakariyyâ","Yahyâ","'Îsâ"].map(n => [n, HON.m]),
     ["Maryam(?! Mirzakhani| \\(Kâf)", HON.f], ["Ruqayya", HON.f],
     ["Fâtima az-Zahrâ'", HON.f], ["Fâtima(?! bint| al-| az-| et son mari Sa'îd)", HON.f],
     ...["Khadîja","'Â'isha","Sawda","Juwayriya","Maymûna","Zaynab bint Jahsh","Zaynab bint Khuzayma","Safiyya","Hafsa(?! bint Sîrîn)"].map(n => [n, HON.mere]),
@@ -14,7 +14,7 @@ const honor = (() => {
     ["'Uthmân ibn 'Affân", HON.m], ["'Uthmân(?! ibn)", HON.m],
     ["'Alî ibn Abî Tâlib", HON.m], ["'Alî(?! ibn)", HON.m]
   ];
-  const before = "(?<!sourate |sourates |Sourate |Âl |Banû |Abû |Abî |ibn |Ibn |bint |Moulay |tante |sœur |Sayyidunâ |Sayyidatunâ |Ummunâ |Sayyidinâ |prophète |Prophète |prophétesse |calife |Lalla |Naissance d'|début de )";
+  const before = "(?<!sourate |sourates |Sourate |Âl |Banû |Abû |Abî |ibn |Ibn |bint |Moulay |tante |sœur |Sayyidunâ |Sayyidatunâ |Ummunâ |Sayyidinâ |prophète |Prophète |prophétesse |calife |Lalla |Naissance d'|début de |Madâ'in |As-|As-Sâlih |prénom, )";
   const after = `(?![${L}])(?! ibn| ar-| al-| an-| Ier| II|,? ?\\(?\\d)`;
   const compiled = RULES.map(([n, t]) => {
     const name = n.replace(/'/g, "'");

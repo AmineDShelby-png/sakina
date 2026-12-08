@@ -6,3 +6,7 @@ let LANG = (() => { try{ const v = localStorage.getItem("sakina-lang"); return v
 // tr("clé", "texte français") : la traduction de l'interface, ou le français s'il n'y en a pas encore
 const tr = (k, fr) => (LANG !== "fr" && TR[LANG] && TR[LANG].ui && TR[LANG].ui[k] != null) ? TR[LANG].ui[k] : fr;
 const isRTL = () => !!(TR[LANG] && TR[LANG].dir === "rtl");
+// trf("clé", "texte avec {x}", {x:…}) : comme tr, avec des valeurs à insérer
+const trf = (k, fr, v) => tr(k, fr).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
+// format des dates : en arabe, noms de mois arabes et chiffres occidentaux
+const LOC = () => LANG === "ar" ? "ar-u-nu-latn" : "fr-BE";
