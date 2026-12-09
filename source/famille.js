@@ -156,7 +156,7 @@ const T_FAMILLE = [
   "Qu'est-ce que tu aimerais qu'on dise de toi dans dix ans ?",
   "« Ce sont des jeunes gens qui ont cru en leur Seigneur, et Nous avons augmenté leur guidée. » Qu'est-ce qui te rapproche d'Allah ﷻ ?|Al-Kahf, 18:13"
  ]},
- {id:"f-inverse", name:"Questions inversées", ar:"سؤال الأبناء", color:"#8c2f39", q:[
+ {id:"f-inverse", name:"Questions inversées", ar:"أسئلة الأبناء", color:"#8c2f39", q:[
   "Papa, maman, c'était comment votre enfance ?",
   "Quelle bêtise as-tu faite quand tu avais mon âge ?",
   "Comment vous êtes-vous rencontrés, papa et maman ?",

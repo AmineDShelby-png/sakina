@@ -156,6 +156,16 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 @keyframes artDr{from{transform:translateX(-15px)}to{transform:translateX(15px)}}
 @keyframes artBd{0%{transform:translate(-10px,2px)}50%{transform:translate(2px,-3px)}100%{transform:translate(12px,1px)}}
 @media (prefers-reduced-motion:reduce){.art *{animation:none!important}.art .st{opacity:.5}}
+/* grand écran : la dernière rangée est centrée, et la carte laisse respirer le bas (le compte ne touche plus le cadre) */
+@media (min-width:561px){
+  .deckgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:40px 32px}
+  .deckbox{width:236px;flex:0 0 236px}
+  .dface{padding:18px 18px 20px}
+  .dface .art{width:66%;margin-top:6px}
+  .dname{font-size:1.5rem}
+  .dtag{margin-top:6px}
+  .dcount{padding-top:7px}
+}
 @media (max-width:560px){
   .deckgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px;padding:4px 4px 12px}
   .dface{padding:12px 10px 10px}
@@ -595,7 +605,7 @@ function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("sh
 
 /* ---------- langues ---------- */
 const DTR = d => (TR[LANG] && TR[LANG].decks && TR[LANG].decks[d.id]) || {};
-// en arabe, chaque paquet garde son vrai nom arabe (المقابلة, مودّة ورحمة…) ; le nom français reste au-dessus, en petit
+// en arabe, chaque paquet garde son vrai nom arabe (قبل الارتباط, مودّة ورحمة…) ; le nom français reste au-dessus, en petit
 const dName = d => isRTL() ? d.ar : (DTR(d).name || d.name);
 const thName = th => (TR[LANG] && TR[LANG].themes && TR[LANG].themes[th.id]) || (isRTL() ? th.ar : th.name);
 const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : `${n} thèmes`;
@@ -722,7 +732,7 @@ const SCENES = {
       ${[66, 86, 104].map(y => [37, 41, 45, 55, 59, 63].map(x => `<circle cx="${x}" cy="${y}" r=".75" fill="#e2bd6b"/>`).join("")).join("")}
       <circle cx="47" cy="80" r="1.7" fill="none" stroke="#e2bd6b" stroke-width=".7"/><circle cx="53" cy="80" r="1.7" fill="none" stroke="#e2bd6b" stroke-width=".7"/>
       <rect x="22" y="106" width="56" height="6" fill="#bfa47c"/><rect x="22" y="106" width="56" height="1" fill="#d8c19a"/>
-      ${LANTERN(u, 83, 56, .75, .3)}
+      ${LANTERN(u, 80, 60, .7, .3)}
       <path d="M12 112l2-9h11l2 9Z" fill="#b8603a"/><path d="M13.5 103h12" stroke="#8f4527" stroke-width=".8"/>
       <path d="M19.5 103Q11 93 13 84Q18 93 19.5 103Q20.5 90 27 85Q26 96 19.5 103Q17 93 19 80Q23 91 19.5 103Z" fill="#4f7a3a"/>`
   }),

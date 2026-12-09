@@ -191,7 +191,7 @@ const THEMES = [
   "Un homme demanda qui méritait le plus sa bonne compagnie. Le Prophète ﷺ répondit trois fois « ta mère », puis « ton père ». Comment honorer nos parents ensemble ?|Rapporté par Al-Bukhârî",
   "Quelle tradition nouvelle, rien qu'à nous, aimerais-tu créer pour notre future famille ?"
  ]},
- {id:"quot", name:"Quotidien", ar:"بيت", color:"#5e7d3b", q:[
+ {id:"quot", name:"Quotidien", ar:"الحياة اليومية", color:"#5e7d3b", q:[
   "Quelle tâche de la maison aimerais-tu que l'on répartisse autrement ?",
   "Qu'est-ce qui fait une soirée parfaite à la maison pour toi ?",
   "Comment te sens-tu aujourd'hui par rapport à notre gestion de l'argent ?",

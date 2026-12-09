@@ -85,7 +85,7 @@ const T_AVANT = [
   "Quelles sont tes habitudes : sommeil, écrans, sport, sorties ?",
   "Pourquoi veux-tu te marier maintenant ?"
  ]},
- {id:"a-roles", name:"Vie à deux", ar:"بيت", color:"#b0475d", q:[
+ {id:"a-roles", name:"Vie à deux", ar:"الحياة الزوجية", color:"#b0475d", q:[
   "Comment vois-tu le partage des tâches à la maison ?",
   "Souhaites-tu que ton épouse travaille ? Souhaites-tu travailler après le mariage ?",
   "Où voudrais-tu que nous vivions : près de ta famille, de la mienne, ou ailleurs ?",
@@ -225,7 +225,7 @@ const DECKS = [
   themes: T_DEBATS,
   verse:{ar:"وَأَمْرُهُمْ شُورَىٰ بَيْنَهُمْ", fr:"« Leurs affaires se décident par consultation entre eux. » (Ash-Shûrâ, 42:38)"},
   rules:["Tirez une carte et lisez-la à voix haute.","Chacun donne son avis, sans être interrompu.","Puis chacun essaie de défendre l'avis de l'autre.","Cherchez ensuite ce que disent les savants.","Le but n'est pas de gagner, mais de se comprendre."]},
- {id:"avant", name:"Avant le oui", ar:"المقابلة", color:"#3d5a80", art:"arch",
+ {id:"avant", name:"Avant le oui", ar:"قبل الارتباط", color:"#3d5a80", art:"arch",
   tagline:"Les questions essentielles de la muqabala, pour les fiancés",
   themes: T_AVANT,
   verse:{ar:"وَأَخَذْنَ مِنكُم مِّيثَاقًا غَلِيظًا", fr:"« Elles ont reçu de vous un engagement solennel. » (An-Nisâ', 4:21)"},
@@ -234,7 +234,7 @@ const DECKS = [
   tagline:"Des actions concrètes pour raviver la tendresse et la foi",
   themes: T_DEFIS,
   rules:["Tirez une carte chaque soir, ou une par semaine.","Relevez le défi dans les 24 heures.","Pas de défi refusé : on peut seulement le reporter une fois.","Notez vos défis réussis dans le journal."]},
- {id:"amis", name:"Entre amis", ar:"إخوة", color:"#2b5f7a", art:"circles",
+ {id:"amis", name:"Entre amis", ar:"أُخُوّة", color:"#2b5f7a", art:"circles",
   tagline:"Rire, réfléchir et se rapprocher en groupe",
   themes: T_AMIS,
   rules:["Asseyez-vous en cercle.","Chacun tire une carte à son tour et répond en premier.","Les autres peuvent ajouter leur réponse.","Ce qui se dit dans le cercle reste dans le cercle."]}
