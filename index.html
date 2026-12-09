@@ -38,6 +38,7 @@ h1:lang(ar){font-family:"Cormorant Garamond",serif!important;letter-spacing:.08e
 .dtag:lang(ar),.dcount:lang(ar){line-height:1.6}
 .hday p:lang(ar){font-style:normal;font-size:1.15rem;line-height:1.9}
 .fr-only::before{content:attr(data-note);display:block;direction:rtl;text-align:center;font-family:"Markazi Text",serif;font-size:1.05rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 14px;margin:18px auto 0;max-width:640px}
+html[dir=ltr] .fr-only::before{direction:ltr;font-family:Lora,serif;font-size:.92rem;font-style:italic}
 
 header{max-width:1100px;margin:0 auto;padding:20px 16px 0;text-align:center}
 header .ar{font-family:Amiri,serif;font-size:1.9rem;color:var(--back);line-height:1.6;margin-bottom:6px}
@@ -514,7 +515,7 @@ footer{background:#1f4a3f;color:#efe7d6;padding:40px 16px 28px;margin-top:20px}
 </header>
 <nav class="tabs">
   <button data-tab="paquets" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span data-i18n="tab.paquets">Paquets</span></button>
-  <button data-tab="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="tab.quiz">Quiz</span> <span class="badge">1 850+</span></button>
+  <button data-tab="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="tab.quiz">Quiz</span> <span class="badge" data-i18n="badge">1 850+</span></button>
   <button data-tab="bilan"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-8.8-8.4C1.8 8.4 3.8 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.2 0 5.2 3.4 3.8 6.6C19 15.7 12 20 12 20z"/></svg><span data-i18n="tab.bilan">Bilan<span class="long">&nbsp;de mariage</span></span></button>
   <button data-tab="ressources"><svg viewBox="0 0 24 24"><path d="M7 21v-6l-2.5-3.5a2 2 0 0 1 3-2.6L10 12V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 9.5a1.5 1.5 0 0 1 3 0V12"/><path d="M16 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2"/></svg><span data-i18n="tab.ressources">Du'â<span class="long">&nbsp;et livres</span></span></button>
   <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg><span data-i18n="tab.journal">Journal</span></button>
@@ -554,15 +555,19 @@ footer{background:#1f4a3f;color:#efe7d6;padding:40px 16px 28px;margin-top:20px}
 /* Langues du site. Le français est la langue d'origine : chaque texte traduit qui manque retombe sur le français.
    Les traductions se trouvent dans lang-ar.js (puis lang-en.js, lang-nl.js). */
 const TR = {};
-const LANGS = [["fr","Français"],["ar","العربية"]];
-let LANG = (() => { try{ const v = localStorage.getItem("sakina-lang"); return v ? JSON.parse(v) : "fr"; }catch(e){ return "fr"; } })();
+const LANGS = [["fr","Français"],["en","English"],["ar","العربية"]];
+// un lien mysakina.be/?lang=en ouvre directement le site dans cette langue (et la retient)
+let LANG = (() => {
+  try{ const u = new URLSearchParams(location.search).get("lang"); if(u && LANGS.some(l => l[0] === u)){ localStorage.setItem("sakina-lang", JSON.stringify(u)); return u; } }catch(e){}
+  try{ const v = localStorage.getItem("sakina-lang"); return v ? JSON.parse(v) : "fr"; }catch(e){ return "fr"; }
+})();
 // tr("clé", "texte français") : la traduction de l'interface, ou le français s'il n'y en a pas encore
 const tr = (k, fr) => (LANG !== "fr" && TR[LANG] && TR[LANG].ui && TR[LANG].ui[k] != null) ? TR[LANG].ui[k] : fr;
 const isRTL = () => !!(TR[LANG] && TR[LANG].dir === "rtl");
 // trf("clé", "texte avec {x}", {x:…}) : comme tr, avec des valeurs à insérer
 const trf = (k, fr, v) => tr(k, fr).replace(/\{(\w+)\}/g, (m, x) => v && v[x] != null ? v[x] : m);
 // format des dates : en arabe, noms de mois arabes et chiffres occidentaux
-const LOC = () => LANG === "ar" ? "ar-u-nu-latn" : "fr-BE";
+const LOC = () => LANG === "ar" ? "ar-u-nu-latn" : LANG === "en" ? "en-GB" : "fr-BE";
 
 const THEMES = [
  {id:"souv", name:"Souvenirs", ar:"ذكريات", color:"#b8664c", q:[
@@ -9615,6 +9620,189 @@ TR.ar.gloss = [
  "دابّة النبي ﷺ في رحلة الإسراء، فوق الحمار ودون البغل (البخاري)."
 ];
 
+/* English translation, by meaning (not word for word). Quranic verses and hadiths follow recognised English renderings.
+   “Allah” is never replaced by “God”, and ﷺ is kept.
+   Step 1: interface, decks (names, taglines, rules, verses), theme names, hadith of the day, journal.
+   Cards, quizzes, “Who am I?”, timeline, marriage review, du'â and glossary still fall back to French. */
+TR.en = {
+ dir: "ltr",
+ sections: ["journal"],
+ ui: {
+  "don": "Donate",
+  "tagline": "Cards to rediscover each other, debates and quizzes",
+  "tab.paquets": "Decks",
+  "tab.quiz": "Quiz",
+  "badge": "1,850+",
+  "tab.bilan": "Marriage<span class=\"long\">&nbsp;review</span>",
+  "tab.ressources": "Du'â<span class=\"long\">&nbsp;and books</span>",
+  "tab.journal": "Journal",
+  "tab.lexique": "Glossary",
+  "hday": "Hadith of the day",
+  "rapporte": "Reported by",
+  "choose": "Choose your deck",
+  "cards": "cards",
+  "nThemes": "{n} themes",
+  "back": "← All decks",
+  "draw": "Draw a card",
+  "soiree": "Sakina evening",
+  "print": "Print",
+  "backs": "with card backs",
+  "soireeHint": "Sakina evening: one card from each theme, one after the other, ending with a supplication.",
+  "all": "All",
+  "rules": "How to play",
+  "invocation": "Supplication",
+  "duaEnd": "Bârak Allâhu fîkum for this moment together.",
+  "write": "Write our answers",
+  "next": "Next card",
+  "close": "Close",
+  "placeholder": "What we answered, what we felt…",
+  "save": "Save to the journal",
+  "localOnly": "Your answers stay on this device only.",
+  "soireeEnd": "End of the evening",
+  "finish": "Finish",
+  "finishSoiree": "End the evening",
+  "writeFirst": "Write something before saving",
+  "saved": "Saved ✓ You'll find it in the Journal tab",
+  "frOnly": "This section is still in French for now. The English translation is on its way, in shâ Allah.",
+  "noStorage": "Your browser is blocking local storage (private browsing or privacy settings). Open the site in a normal window to keep your journal and your reviews.",
+  // footer
+  "f.supportT": "Support Sakina",
+  "f.support": "Sakina is free and will stay free, because people need it. If this game has done you good and you would like to support it, you can make a donation of any amount. Every contribution helps us add new content, have the religious texts reviewed by scholars, and keep the site online.",
+  "f.thanks": "May Allah reward you for your generosity.",
+  "f.donate": "Donate",
+  "f.soon": "coming soon",
+  "f.followT": "Follow us",
+  "f.follow": "New cards, new quizzes, reminders for couples: follow us and share Sakina around you. Whoever guides others to good has the same reward as the one who does it (Muslim).",
+  "f.write": "Write to us",
+  "f.note": "Sakina, cards and quizzes for Muslim couples and families. The religious texts are chosen with care, but for any question of practice, ask a scholar you trust.<br>Your answers, your journal and your reviews stay on your device only.",
+  // quiz
+  "q.l1": "Easy", "q.l2": "Medium", "q.l3": "Hard",
+  "q.unitQ": "questions", "q.unitWho": "figures", "q.unitChrono": "timelines",
+  "q.nQ": "{n} questions",
+  "q.lead": "{n} {u} in total. Each game draws {p} {u} at random from the chosen level.",
+  "q.hintWho": " The fewer clues you use, the more points you score.",
+  "q.hintChrono": " Each event in the right place earns one point.",
+  "q.whoSub": "{n} figures, 4 clues each",
+  "q.chronoSub": "{n} timelines to put in order",
+  "q.mixSub": "{n} questions, {s}",
+  "q.record": "best", "q.allQuiz": "← All quizzes", "q.allLevels": "All levels", "q.frNow": "in French for now",
+  "q.players": "Players", "q.player": "Player", "q.playerN": "Name of player {i}",
+  "q.multiHint": "{n} players, taking turns: the questions are shared out equally.",
+  "q.solo": "Solo: beat your best score.", "q.special": "Special modes",
+  "q.score": "Score:", "q.turnOf": "Turn of", "q.result": "See the result", "q.next": "Next",
+  "q.good": "Correct!", "q.bad": "Not quite.", "q.quit": "← Leave the quiz",
+  "q.mMa": "Maliki ★", "q.mHa": "Hanafi", "q.mSh": "Shafi'i", "q.mHb": "Hanbali", "q.mCap": "The view of the four schools",
+  "q.moreClue": "Next clue (−1 point)", "q.clue": "Clue",
+  "q.pts1": "{n} point at stake", "q.ptsN": "{n} points at stake",
+  "q.gain1": "+{n} point", "q.gainN": "+{n} points", "q.gain0": "0 points",
+  "q.why": "Why these clues?", "q.chronoHow": "Tap the events from the oldest to the most recent.", "q.reset": "Start again", "q.check": "Check",
+  "q.placed1": "{n} / 4 in the right place.", "q.placedN": "{n} / 4 in the right place.",
+  "q.tieAll": "A perfect tie, bârak Allâhu fîkum!", "q.tie": "Tie:", "q.and": " and ", "q.revenge": "Rematch?", "q.wins": "{w} wins",
+  "q.excellent": "Mâ shâ' Allâh, excellent!", "q.veryGood": "Very good, keep it up!", "q.lesson": "Every mistake is a lesson. Shall we try again?",
+  "q.again": "Play again with new questions", "q.changeLvl": "Change level", "q.other": "Another quiz",
+  // journal
+  "j.title": "Our journal",
+  "j.lead": "Write down your answers, your memories and your resolutions here. While drawing cards, the “✎ Write our answers” button also saves the question. Everything stays on this device only. Read it again on your next wedding anniversary, in shâ Allah.",
+  "j.new": "New note",
+  "j.q": "Title or question (optional)",
+  "j.qPh": "E.g.: Our Friday evening",
+  "j.a": "Our note",
+  "j.aPh": "What we lived, answered, felt…",
+  "j.add": "Add to the journal",
+  "j.export": "Download the journal (.txt)",
+  "j.empty": "The journal is still empty.",
+  "j.writeFirst": "Write your note before adding it",
+  "j.added": "Added to the journal ✓",
+  "j.delQ": "Delete this answer from the journal?",
+  "j.del": "Delete",
+  "j.free": "Free note",
+  "j.journal": "Journal",
+  "j.file": "Sakina journal",
+  "j.fq": "Question",
+  "j.fa": "Our answers"
+ },
+ groups: {
+  "Sîra et compagnons": "Seerah and Companions",
+  "Coran et hadith": "Qur'an and hadith",
+  "Fiqh": "Fiqh",
+  "Histoire et culture": "History and culture",
+  "En famille · un peu de tout": "As a family · a bit of everything"
+ },
+ qnames: {
+  who: "Who am I?", chrono: "Timeline",
+  sira: "Seerah", califes: "The 4 caliphs", meres: "Mothers of the Believers and great women", compagnons: "Companions", ghazawat: "Battles and expeditions",
+  coran: "The Qur'an", prophetes: "The prophets", hadith: "Hadiths (Bukhârî and Muwatta')",
+  fiqh: "Fiqh of the 4 schools", maliki: "The Maliki madhab", hanafi: "The Hanafi madhab", shafii: "The Shafi'i madhab", hanbali: "The Hanbali madhab",
+  hist: "History of Islam", pers: "Historical figures", andalus: "Al-Andalus and the Maghreb",
+  junior: "Little scholars", geo: "Geography", monde: "World history and inventions", cg: "General knowledge", anim: "Animals"
+ },
+ mixNames: {mix: "Grand mix", sira: "Seerah mix", ecoles: "The 4 schools mixed", fam: "Family mix"},
+ mixSub: {sira: "all the questions in the group", ecoles: "Maliki, Hanafi, Shafi'i, Hanbali", fam: "parents against children"},
+ notes: {
+  fiqh: "This quiz presents the best-known views (mashhûr) of each school; there are internal nuances. For your own practice, ask a scholar you trust.",
+  maliki: "Well-known positions of the Maliki school, based on Ar-Risâla, Al-Murshid al-Mu'în and Al-Mukhtasar.",
+  hanafi: "Presented with its own references, without judgement: the four schools are recognised by Ahl as-Sunna, and their imams respected one another.",
+  shafii: "Presented with its own references, without judgement: the four schools are recognised by Ahl as-Sunna, and their imams respected one another.",
+  hanbali: "Presented with its own references, without judgement: the four schools are recognised by Ahl as-Sunna, and their imams respected one another.",
+  junior: "Islam explained to children: prophets, pillars, good manners.",
+  geo: "Capitals, rivers, mountains, from the Muslim world to Belgium.",
+  monde: "From the pyramids to the Internet, with Muslim scholars and the history of Belgium."
+ },
+ quiz: {},
+ cards: {},
+ themes: {
+  souv: "Memories", comm: "Communication", tendr: "Tenderness", foi: "Faith", quot: "Daily life", reve: "Dreams", soi: "Knowing yourself", fam: "Family", debat: "Debate",
+  "d-femme": "Women and rights", "d-fam": "In-laws", "d-enf": "Children", "d-soc": "Society",
+  "a-foi": "Faith and values", "a-car": "Character", "a-roles": "Life together", "a-proj": "Plans and money",
+  "f-douceur": "Gentleness", "f-foi": "Faith", "f-aventure": "Adventure",
+  "m-rire": "Laughter", "m-prof": "Depth", "m-frat": "Brotherhood",
+  "f-petits": "Little ones · 4 to 8", "f-enfants": "Children · 9 to 12", "f-ados": "Teens · 13 to 18", "f-inverse": "Reverse questions", "f-racines": "Memories and roots",
+  "fd-jour": "Everyday challenges", "fd-foi": "Faith challenges"
+ },
+ decks: {
+  annee: {name: "One year on", tagline: "Rediscover each other after your first year of marriage",
+   verse: "“And He placed between you affection and mercy.” (Ar-Rûm, 30:21)",
+   rules: ["Choose a theme or shuffle the deck.", "Take turns drawing a card and reading it to the other.", "The other answers, then you answer too.", "Listen without interrupting or judging.", "Each of you may skip 3 cards per game."]},
+  debats: {name: "Home debates", tag: "What do you think?", tagline: "The big questions of married life, discussed with respect",
+   verse: "“Their affairs are decided by consultation among them.” (Ash-Shûrâ, 42:38)",
+   rules: ["Draw a card and read it aloud.", "Each person gives their view without being interrupted.", "Then each of you tries to defend the other's view.", "Afterwards, look up what the scholars say.", "The goal is not to win, but to understand each other."]},
+  avant: {name: "Before the yes", tagline: "The essential questions of the muqabala, for engaged couples",
+   verse: "“They have taken from you a solemn covenant.” (An-Nisâ', 4:21)",
+   rules: ["Use it during the muqabala, in the presence of a trusted third person.", "Choose a few cards from each theme, not the whole deck.", "Answer sincerely: better a truth today than a surprise tomorrow.", "Note the important points to discuss with both families.", "End with the istikhâra prayer."]},
+  defis: {name: "Challenges for two", tag: "Challenge", tagline: "Concrete actions to rekindle tenderness and faith",
+   rules: ["Draw a card every evening, or one a week.", "Complete the challenge within 24 hours.", "No challenge can be refused: you may only postpone it once.", "Record your completed challenges in the journal."]},
+  amis: {name: "Among friends", tagline: "Laugh, reflect and grow closer as a group",
+   rules: ["Sit in a circle.", "Each person draws a card in turn and answers first.", "The others can add their own answers.", "What is said in the circle stays in the circle."]},
+  famille: {name: "As a family", tagline: "Parents and children: talking, getting to know each other, passing on values",
+   verse: "“Our Lord, grant us from our spouses and our descendants the comfort of our eyes.” (Al-Furqân, 25:74)",
+   rules: ["Choose the theme that suits the child's age.", "With “Reverse questions”, the child draws the card and asks the parent.", "The parent also answers the questions they ask.", "Listen to the end, without correcting or lecturing.", "Nothing said during the game will be held against anyone afterwards."]},
+  fdefis: {name: "Family challenges", tag: "Challenge", tagline: "Missions to live together, in daily life and in faith",
+   verse: "“O my son, establish prayer, enjoin what is right, forbid what is wrong, and be patient with whatever befalls you.” (Luqmân, 31:17)",
+   rules: ["Draw a challenge on Friday for the whole week, or one a day during the holidays.", "The whole family takes part, parents included.", "A challenge can be adapted to the children's age, but never refused.", "Record your completed challenges in the journal."]}
+ },
+ dua: {
+  main: {fr: "“Our Lord, make our spouses and our descendants the comfort of our eyes, and make us a model for the God-conscious.”", src: "Al-Furqân, 25:74"},
+  amis: {fr: "“Glory and praise be to You, O Allah. I bear witness that there is no deity but You. I ask Your forgiveness and I turn to You in repentance.” The supplication at the end of a gathering.", src: "Reported by At-Tirmidhî"},
+  famille: {fr: "“My Lord, make me one who establishes prayer, and my descendants too. Our Lord, accept my supplication.” The supplication of Ibrâhîm for his family.", src: "Ibrâhîm, 14:40"}
+ },
+ hday: [
+  ["Actions are judged only by intentions.", "Al-Bukhârî"],
+  ["The strong one is not the one who overpowers others; the strong one is the one who controls himself when angry.", "Al-Bukhârî and Mâlik (Al-Muwatta')"],
+  ["Modesty is part of faith.", "Al-Bukhârî and Mâlik (Al-Muwatta')"],
+  ["I was sent to perfect good character.", "Mâlik (Al-Muwatta')"],
+  ["None of you truly believes until he loves for his brother what he loves for himself.", "Al-Bukhârî"],
+  ["Make things easy and do not make them hard; bring good news and do not drive people away.", "Al-Bukhârî"],
+  ["Allah is Gentle and He loves gentleness in all things.", "Al-Bukhârî"],
+  ["Enjoin one another to treat women well.", "Al-Bukhârî and Muslim"],
+  ["Part of the excellence of a person's Islam is leaving aside what does not concern him.", "Mâlik (Al-Muwatta')"],
+  ["Shake hands and resentment will go away; give each other gifts and you will love one another.", "Mâlik (Al-Muwatta')"],
+  ["Even the morsel you put in your wife's mouth is a charity.", "Al-Bukhârî"],
+  ["There are two blessings in which many people are at a loss: health and free time.", "Al-Bukhârî"],
+  ["Whoever believes in Allah and the Last Day, let him speak good or remain silent.", "Al-Bukhârî"],
+  ["Be in this world as if you were a stranger or a traveller.", "Al-Bukhârî"]
+ ]
+};
+
 // ======== DU'Â ET LIVRES ========
 const DUAS = [
  {cat:"avant", t:"La prière de consultation (istikhâra)", note:"Après deux rak'as surérogatoires, avant de répondre à une demande en mariage ou de prendre une grande décision. On nomme l'affaire à la place de « cette affaire ».",
@@ -9803,7 +9991,7 @@ const DTR = d => (TR[LANG] && TR[LANG].decks && TR[LANG].decks[d.id]) || {};
 // en arabe, chaque paquet garde son vrai nom arabe (قبل الارتباط, مودّة ورحمة…) ; le nom français reste au-dessus, en petit
 const dName = d => isRTL() ? d.ar : (DTR(d).name || d.name);
 const thName = th => (TR[LANG] && TR[LANG].themes && TR[LANG].themes[th.id]) || (isRTL() ? th.ar : th.name);
-const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : `${n} thèmes`;
+const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : trf("nThemes", "{n} thèmes", {n});
 (function applyLang(){
   if(!TR[LANG]) LANG = "fr";
   const h = document.documentElement;
@@ -10090,7 +10278,7 @@ function rulesHTML(d){
   return `<div class="card rules" style="--c:${d.color}">
     <div class="arch"></div>
     <div class="band"><span class="a">${d.ar}</span><span class="t">${tr("rules", "Règles du jeu")}</span></div>
-    <div class="q">${d.verse ? `<div class="verse">${d.verse.ar}</div>${isRTL() ? "" : `<div class="vfr">${d.verse.fr}</div>`}` : ""}<ol>${(DTR(d).rules || d.rules).map(r => `<li>${gl(r)}</li>`).join("")}</ol></div></div>`;
+    <div class="q">${d.verse ? `<div class="verse">${d.verse.ar}</div>${isRTL() ? "" : `<div class="vfr">${DTR(d).verse || d.verse.fr}</div>`}` : ""}<ol>${(DTR(d).rules || d.rules).map(r => `<li>${gl(r)}</li>`).join("")}</ol></div></div>`;
 }
 /* étoile à huit branches (deux carrés croisés), utilisée par le zellige du verso */
 function star8(cx, cy, R){
@@ -10103,12 +10291,13 @@ const MEDAL = `<svg viewBox="0 0 100 100"><path d="${star8(50,50,48)}" fill="rgb
 function backHTML(d){
   return `<div class="card back" style="--c:${d.color}">
     <svg class="pat" viewBox="0 0 63 88" preserveAspectRatio="xMidYMid slice"><defs>${ZELLIGE}</defs><rect width="63" height="88" fill="url(#zl)"/></svg>
-    <div class="inner"><div class="med">${MEDAL}<div class="ar">${d.ar}</div></div><div class="lat" lang="fr">${d.name}</div><div class="sub">${isRTL() ? "سكينة" : "Sakina"}</div></div></div>`;
+    <div class="inner"><div class="med">${MEDAL}<div class="ar">${d.ar}</div></div><div class="lat" lang="${isRTL() ? "fr" : LANG}">${isRTL() ? d.name : dName(d)}</div><div class="sub">${isRTL() ? "سكينة" : "Sakina"}</div></div></div>`;
 }
 const AMIS_DUA = {ar:"سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ", fr:"« Gloire et louange à Toi, ô Allah. J'atteste qu'il n'y a de divinité que Toi. Je Te demande pardon et je me repens à Toi. » L'invocation de fin d'assemblée.", src:"Rapporté par At-Tirmidhî"};
 const FAM_DUA = {ar:"رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي، رَبَّنَا وَتَقَبَّلْ دُعَاءِ", fr:"« Seigneur, fais que j'accomplisse la prière, ainsi que mes descendants. Seigneur, exauce ma prière. » L'invocation d'Ibrâhîm pour sa famille.", src:"Ibrâhîm, 14:40"};
 function duaHTML(d){
-  const u = d.id === "amis" ? AMIS_DUA : d.id === "famille" ? FAM_DUA : DUA;
+  const k = d.id === "amis" ? "amis" : d.id === "famille" ? "famille" : "main";
+  const u = Object.assign({}, k === "amis" ? AMIS_DUA : k === "famille" ? FAM_DUA : DUA, (TR[LANG] && TR[LANG].dua && TR[LANG].dua[k]) || {});
   return `<div class="card rules dua" style="--c:${d.color}">
     <div class="arch"></div>
     <div class="band"><span class="a">دعاء</span>${isRTL() ? "" : `<span class="t">${tr("invocation", "Invocation")}</span>`}</div>
@@ -10135,7 +10324,7 @@ function renderDeckHome(){
   const HD = (TR[LANG] && TR[LANG].hday && TR[LANG].hday.length === HDAY.length) ? TR[LANG].hday : HDAY;
   const [ht, hs] = HD[Math.floor(Date.now()/86400000) % HD.length];
   $("#deckHome").innerHTML = `
-    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>« ${ht} »</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
+    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>${LANG === "en" ? `“${ht}”` : `« ${ht} »`}</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
     <h2 class="sec" id="decksTitle">${tr("choose", "Choisissez votre paquet")}</h2>
     <div class="deckgrid">${DECKS.map(d => `
       <button class="deckbox" data-d="${d.id}" style="--c:${d.color}">
@@ -10824,7 +11013,7 @@ $("#mWrite").onclick = () => {
 function addJournal(entry){
   const j = store.get("journal", []);
   j.unshift(Object.assign({id:Date.now(), date:new Date().toISOString()}, entry));
-  if(!store.set("journal", j)){ alert(NO_STORAGE_MSG); return false; }
+  if(!store.set("journal", j)){ alert(tr("noStorage", NO_STORAGE_MSG)); return false; }
   return true;
 }
 $("#wsave").onclick = () => {
@@ -10871,7 +11060,7 @@ function renderJournal(){
       <label for="ja">${tr("j.a", "Notre note")}</label><textarea id="ja" placeholder="${tr("j.aPh", "Ce que nous avons vécu, répondu, ressenti…")}"></textarea>
       <div class="actions"><button class="btn" id="jadd">${tr("j.add", "Ajouter au journal")}</button></div></div>
     ${j.length ? `<div class="actions"><button class="btn alt" id="jexp">${tr("j.export", "Télécharger le journal (.txt)")}</button></div>` : ""}
-    ${j.length ? j.map(e => `<article class="jent"><div class="jmeta"><span>${fmtDate(e.date)} · ${esc(jLbl(e.deck))} · ${esc(jLbl(e.theme))}</span><button class="link" data-del="${e.id}">${tr("b.del", "Supprimer")}</button></div><p class="jq">${esc(jLbl(e.text))}</p><p class="ja">${esc(e.answer)}</p></article>`).join("") : `<p class="empty">${tr("j.empty", "Le journal est encore vide.")}</p>`}
+    ${j.length ? j.map(e => `<article class="jent"><div class="jmeta"><span>${fmtDate(e.date)} · ${esc(jLbl(e.deck))} · ${esc(jLbl(e.theme))}</span><button class="link" data-del="${e.id}">${tr("j.del", tr("b.del", "Supprimer"))}</button></div><p class="jq">${esc(jLbl(e.text))}</p><p class="ja">${esc(e.answer)}</p></article>`).join("") : `<p class="empty">${tr("j.empty", "Le journal est encore vide.")}</p>`}
   </div>`;
   $("#jadd").onclick = () => {
     const a = $("#ja").value.trim(), q = $("#jq").value.trim();
@@ -10919,17 +11108,22 @@ const LV = {1:tr("q.l1", "Facile"), 2:tr("q.l2", "Moyen"), 3:tr("q.l3", "Diffici
 const QTR = () => (TR[LANG] && TR[LANG].quiz) || {};
 const qTranslated = c => { const L = QTR()[c.id]; return !!(L && L.length === c.q.length); };
 const qOf = c => { const L = QTR()[c.id]; return qTranslated(c) ? c.q.map((q, i) => Object.assign({}, q, {q:L[i][0], c:L[i][1], e:L[i][2], m:L[i][3] || q.m, tr:true})) : c.q; };
-const catName = c => isRTL() ? c.ar : c.name;
+// noms traduits (hors arabe) : TR[LANG].qnames pour les catégories et les modes spéciaux, TR[LANG].mixNames pour les mélanges
+const qn = id => (TR[LANG] && TR[LANG].qnames && TR[LANG].qnames[id]) || null;
+const mxn = (id, m) => isRTL() ? m.ar : ((TR[LANG] && TR[LANG].mixNames && TR[LANG].mixNames[id]) || m.name);
+const catName = c => isRTL() ? c.ar : (qn(c.id) || c.name);
 const groupName = g => (TR[LANG] && TR[LANG].groups && TR[LANG].groups[g]) || g;
 const catNote = c => (TR[LANG] && TR[LANG].notes && TR[LANG].notes[c.id]) || c.note;
 const whoList = () => { const L = TR[LANG] && TR[LANG].who; return L && L.length === WHO.length ? WHO.map((w, i) => Object.assign({}, w, L[i])) : WHO; };
 const chronoList = () => { const L = TR[LANG] && TR[LANG].chrono; return L && L.length === CHRONO.length ? CHRONO.map((s, i) => Object.assign({}, s, L[i])) : CHRONO; };
-const nQ = n => isRTL() ? `${tr("q.count", "questions")}: ${n}` : `${n} questions`;
+const nQ = n => isRTL() ? `${tr("q.count", "questions")}: ${n}` : trf("q.nQ", "{n} questions", {n});
 // Nombre de joueurs : 1 (solo) à 6, chacun son tour
 const MAXP = 6;
 let np = Math.min(MAXP, Math.max(1, store.get("np", store.get("duo", false) ? 2 : 1))), G = null;
 let names = store.get("names", []);
-for(let i = 0; i < MAXP; i++) if(!names[i]) names[i] = "Joueur " + (i + 1);
+const defName = i => tr("q.player", "Joueur") + " " + (i + 1);
+// un prénom resté « Joueur 2 » ou « Player 2 » suit la langue choisie
+for(let i = 0; i < MAXP; i++) if(!names[i] || /^(Joueur|Player|Speler) \d+$/.test(names[i])) names[i] = defName(i);
 const multi = () => np > 1;
 // questions par joueur : on garde à peu près la longueur d'une partie, au moins quelques questions chacun
 const perPlayer = (len, min) => Math.max(min, Math.floor(len / np));
@@ -10954,14 +11148,14 @@ function showLevels(id){
   const cats = catsOf(id);
   const pool = sp ? sp.pool() : cats.flatMap(c => c.q), cnt = l => pool.filter(q => q.d === l).length, b = store.get("best", {});
   const mx = MIXES[id];
-  const frName = sp ? sp.name : mx ? mx.name : cats[0].name;
+  const frName = sp ? (isRTL() ? sp.name : qn(id) || sp.name) : mx ? (isRTL() ? mx.name : mxn(id, mx)) : (isRTL() ? cats[0].name : catName(cats[0]));
   const color = sp ? sp.color : mx ? mx.color : cats[0].color;
   const ar = sp ? sp.ar : mx ? mx.ar : cats[0].ar;
   const [top, name] = isRTL() ? [frName, ar] : [ar, frName];
   const unit = sp ? sp.unit : tr("q.unitQ", "questions"), per = sp ? sp.per : QLEN;
   const rec = k => b[k] != null ? ` · ${tr("q.record", "record")} ${b[k]} %` : "";
   const lead = isRTL() ? `${tr("q.total", "المجموع")}: ${pool.length}. ${tr("q.perGame", "في كل جولة تُسحب عشوائيًا من المستوى المختار")}: ${per}.${sp ? sp.hint : ""}`
-    : `${pool.length} ${unit} en tout. À chaque partie, ${per} ${unit} sont tirés au hasard dans le niveau choisi.${sp ? sp.hint : ""}`;
+    : trf("q.lead", "{n} {u} en tout. À chaque partie, {p} {u} sont tirés au hasard dans le niveau choisi.", {n:pool.length, u:unit, p:per}) + (sp ? sp.hint : "");
   $("#qwrap").innerHTML = `<button class="link" id="quit">${tr("q.allQuiz", "← Tous les quiz")}</button>
     <div class="qbox lvlbox" style="--c:${color}"><span class="qar" ${isRTL() ? 'lang="fr"' : ""}><bdi>${top}</bdi></span><h2>${name}</h2>
       <p class="lead">${lead}</p>
@@ -10978,33 +11172,33 @@ function quizHome(){
   // en arabe : le nom arabe en grand, le nom français en petit au-dessus ; une case encore en français le signale
   const tile = (id, name, ar, color, sub, fr) => { const r = bestOf(id); const [top, big] = isRTL() ? [name, ar] : [ar, name];
     return `<button class="qcat" data-q="${id}" style="--c:${color}"><span class="qar" ${isRTL() ? 'lang="fr"' : ""}><bdi>${top}</bdi></span><b>${big}</b><small>${sub}${r != null ? ` · ${tr("q.record", "record")} ${r} %` : ""}${fr ? ` · ${tr("q.frNow", "")}` : ""}</small></button>`; };
-  const isFr = cats => isRTL() && !cats.every(qTranslated);
+  const isFr = cats => LANG !== "fr" && !cats.every(qTranslated);
   $("#qwrap").innerHTML = `
     <div class="mode"><span class="mlabel">${tr("q.players", "Joueurs")}</span>${Array.from({length: MAXP}, (_, i) => `<button data-n="${i + 1}" class="${np === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>
-    <p class="mhint">${multi() ? (isRTL() ? `${tr("q.nPlayers", "عدد اللاعبين")}: ${np}. ${tr("q.turns", "")}` : `${np} joueurs, chacun son tour : les questions sont réparties à parts égales.`) : tr("q.solo", "Seul : battez votre record.")}</p>
-    ${multi() ? `<div class="names">${names.slice(0, np).map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="20" aria-label="Prénom du joueur ${i + 1}">`).join("")}</div>` : ""}
+    <p class="mhint">${multi() ? (isRTL() ? `${tr("q.nPlayers", "عدد اللاعبين")}: ${np}. ${tr("q.turns", "")}` : trf("q.multiHint", "{n} joueurs, chacun son tour : les questions sont réparties à parts égales.", {n:np})) : tr("q.solo", "Seul : battez votre record.")}</p>
+    ${multi() ? `<div class="names">${names.slice(0, np).map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="20" aria-label="${trf("q.playerN", "Prénom du joueur {i}", {i:i + 1})}">`).join("")}</div>` : ""}
     <h2 class="sec">${tr("q.special", "Modes spéciaux")}</h2>
     <div class="qcats">
-      ${tile("who","Qui suis-je ?","من أنا؟","#1f4a3f", isRTL() ? `${tr("q.unitWho", "")}: ${WHO.length}، ${tr("q.fourClues", "")}` : `${WHO.length} personnages, 4 indices chacun`, isRTL() && whoList() === WHO)}
-      ${tile("chrono","Chronologie","التسلسل الزمني","#8c2f39", isRTL() ? `${tr("q.unitChrono", "")}: ${CHRONO.length}، ${tr("q.toOrder", "")}` : `${CHRONO.length} frises à remettre dans l'ordre`, isRTL() && chronoList() === CHRONO)}
-      ${tile("mix","Grand mélange","منوّع","#5a4a3a", nQ(total), isFr(QUIZ))}
+      ${tile("who", isRTL() ? "Qui suis-je ?" : qn("who") || "Qui suis-je ?","من أنا؟","#1f4a3f", isRTL() ? `${tr("q.unitWho", "")}: ${WHO.length}، ${tr("q.fourClues", "")}` : trf("q.whoSub", "{n} personnages, 4 indices chacun", {n:WHO.length}), LANG !== "fr" && whoList() === WHO)}
+      ${tile("chrono", isRTL() ? "Chronologie" : qn("chrono") || "Chronologie","التسلسل الزمني","#8c2f39", isRTL() ? `${tr("q.unitChrono", "")}: ${CHRONO.length}، ${tr("q.toOrder", "")}` : trf("q.chronoSub", "{n} frises à remettre dans l'ordre", {n:CHRONO.length}), LANG !== "fr" && chronoList() === CHRONO)}
+      ${tile("mix", isRTL() ? MIXES.mix.name : mxn("mix", MIXES.mix),"منوّع","#5a4a3a", nQ(total), isFr(QUIZ))}
     </div>
-    ${groups.map(g => `<h2 class="sec">${groupName(g)}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, m.name, m.ar, m.color, isRTL() ? `${nQ(catsOf(k).reduce((s,c) => s + c.q.length, 0))}، ${(TR[LANG].mixSub || {})[k] || ""}` : `${catsOf(k).reduce((s,c) => s + c.q.length, 0)} questions, ${m.sub}`, isFr(catsOf(k)))).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, c.name, c.ar, c.color, nQ(c.q.length), isFr([c]))).join("")}</div>`).join("")}`;
+    ${groups.map(g => `<h2 class="sec">${groupName(g)}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, isRTL() ? m.name : mxn(k, m), m.ar, m.color, isRTL() ? `${nQ(catsOf(k).reduce((s,c) => s + c.q.length, 0))}، ${(TR[LANG].mixSub || {})[k] || ""}` : trf("q.mixSub", "{n} questions, {s}", {n:catsOf(k).reduce((s,c) => s + c.q.length, 0), s:((TR[LANG] && TR[LANG].mixSub) || {})[k] || m.sub}), isFr(catsOf(k)))).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, isRTL() ? c.name : catName(c), c.ar, c.color, nQ(c.q.length), isFr([c]))).join("")}</div>`).join("")}`;
   $$("#qwrap .mode button").forEach(x => x.onclick = () => { np = +x.dataset.n; store.set("np", np); quizHome(); });
-  $$("#qwrap .names input").forEach(inp => inp.oninput = e => { const i = +inp.dataset.i; names[i] = e.target.value.trim() || ("Joueur " + (i + 1)); store.set("names", names); });
+  $$("#qwrap .names input").forEach(inp => inp.oninput = e => { const i = +inp.dataset.i; names[i] = e.target.value.trim() || defName(i); store.set("names", names); });
   $$("#qwrap .qcat").forEach(x => x.onclick = () => showLevels(x.dataset.q));
 }
 function start(id, lvl){
   lvl = lvl || 0;
   // nombre de questions : un multiple du nombre de joueurs, pour que chacun en ait autant
   const take = (pool, len, min) => { let n = Math.min(pool.length, perPlayer(len, min) * np); n -= n % np; return shuffle(pool).slice(0, Math.max(n, Math.min(np, pool.length))); };
-  if(id === "who"){ const W = whoList(), pool = lvl ? W.filter(w => w.d === lvl) : W; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:isRTL() ? "من أنا؟" : "Qui suis-je ?"}; }
-  else if(id === "chrono"){ const C = chronoList(), pool = lvl ? C.filter(c => c.d === lvl) : C; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:isRTL() ? "التسلسل الزمني" : "Chronologie"}; }
+  if(id === "who"){ const W = whoList(), pool = lvl ? W.filter(w => w.d === lvl) : W; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:isRTL() ? "من أنا؟" : qn("who") || "Qui suis-je ?"}; }
+  else if(id === "chrono"){ const C = chronoList(), pool = lvl ? C.filter(c => c.d === lvl) : C; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:isRTL() ? "التسلسل الزمني" : qn("chrono") || "Chronologie"}; }
   else {
     const cats = catsOf(id);
     let pool = cats.flatMap(c => qOf(c).map(q => Object.assign({}, q, {cat:c})));
     if(lvl) pool = pool.filter(q => q.d === lvl);
-    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? (isRTL() ? MIXES[id].ar : MIXES[id].name) : catName(cats[0])};
+    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? mxn(id, MIXES[id]) : catName(cats[0])};
   }
   Object.assign(G, {id: lvl ? id + ":" + lvl : id, base:id, lvl, i:0, np, score:Array(np).fill(0)});
   render();
@@ -11053,7 +11247,7 @@ function showWho(){
     </div>`;
   const draw = () => {
     $("#clues").innerHTML = w.k.slice(0, shown).map((k,i) => `<li><span class="ci">${tr("q.clue", "Indice")} ${i+1}</span><span dir="auto">${gl(k)}</span></li>`).join("");
-    $("#pts").textContent = isRTL() ? `${tr("q.ptsAtStake", "النقاط الممكنة")}: ${5-shown}` : `${5-shown} point${5-shown > 1 ? "s" : ""} en jeu`;
+    $("#pts").textContent = isRTL() ? `${tr("q.ptsAtStake", "النقاط الممكنة")}: ${5-shown}` : trf(5-shown > 1 ? "q.ptsN" : "q.pts1", 5-shown > 1 ? "{n} points en jeu" : "{n} point en jeu", {n:5-shown});
     $("#more").hidden = shown >= 4;
   };
   draw();
@@ -11064,7 +11258,7 @@ function showWho(){
     $$("#qwrap .opts button").forEach((x,k) => { x.disabled = true; if(opts[k] === w.a) x.classList.add("ok"); });
     if(!ok) b.classList.add("ko");
     G.score[cur()] += pts;
-    $("#pts").textContent = isRTL() ? `${tr("q.pts", "النقاط")}: ${ok ? "+" + pts : 0}` : (ok ? `+${pts} point${pts > 1 ? "s" : ""}` : "0 point");
+    $("#pts").textContent = isRTL() ? `${tr("q.pts", "النقاط")}: ${ok ? "+" + pts : 0}` : (ok ? trf(pts > 1 ? "q.gainN" : "q.gain1", pts > 1 ? "+{n} points" : "+{n} point", {n:pts}) : tr("q.gain0", "0 point"));
     explain(ok, gl(w.e) + (w.y ? `<div class="why"><b>${tr("q.why", "Pourquoi ces indices ?")}</b><ol>${w.y.map((y,i) => `<li><em>${gl(w.k[i])}</em><br>${gl(y)}</li>`).join("")}</ol></div>` : ""));
   });
 }
@@ -11086,7 +11280,7 @@ function showChrono(){
     order.forEach((i,pos) => { const ok = items[i].k === pos; if(ok) good++; btns[i].classList.remove("sel"); btns[i].classList.add(ok ? "ok" : "ko"); });
     btns.forEach(b => b.disabled = true); $("#reset").disabled = true; $("#check").disabled = true;
     G.score[cur()] += good;
-    $("#expl").innerHTML = `<b class="${good === 4 ? "g" : "r"}">${isRTL() ? `${tr("q.wellPlaced", "في مكانها الصحيح")}: ${good} / 4` : `${good} / 4 bien placé${good > 1 ? "s" : ""}.`}</b><ol class="corr" dir="auto">${s.items.map(it => `<li><b>${it[1]}</b> · ${gl(it[0])}</li>`).join("")}</ol><span dir="auto">${gl(s.e)}</span>`;
+    $("#expl").innerHTML = `<b class="${good === 4 ? "g" : "r"}">${isRTL() ? `${tr("q.wellPlaced", "في مكانها الصحيح")}: ${good} / 4` : trf(good > 1 ? "q.placedN" : "q.placed1", good > 1 ? "{n} / 4 bien placés." : "{n} / 4 bien placé.", {n:good})}</b><ol class="corr" dir="auto">${s.items.map(it => `<li><b>${it[1]}</b> · ${gl(it[0])}</li>`).join("")}</ol><span dir="auto">${gl(s.e)}</span>`;
     $("#expl").classList.add("show"); nextBtn();
   };
 }
@@ -11100,7 +11294,7 @@ function showScore(){
     big = `<ol class="ranking">${rank.map(r => `<li class="${r.s === top ? "win" : ""}"><span>${esc(names[r.k])}</span><b>${r.s} / ${per}</b></li>`).join("")}</ol>`;
     msg = winners.length === G.np ? tr("q.tieAll", "Égalité parfaite, bârak Allâhu fîkum !")
       : winners.length > 1 ? `${tr("q.tie", "Ex aequo :")} ${winners.map(w => esc(names[w.k])).join(tr("q.and", " et "))}. ${tr("q.revenge", "Revanche ?")}`
-      : `${isRTL() ? `${tr("q.winner", "الفائز")}: ${esc(names[winners[0].k])}` : `${esc(names[winners[0].k])} l'emporte`}. ${tr("q.revenge", "Revanche ?")}`;
+      : `${isRTL() ? `${tr("q.winner", "الفائز")}: ${esc(names[winners[0].k])}` : trf("q.wins", "{w} l'emporte", {w:esc(names[winners[0].k])})}. ${tr("q.revenge", "Revanche ?")}`;
   } else {
     const pct = Math.round(G.score[0] / per * 100); saveBest(G.id, pct);
     big = `${G.score[0]} / ${per}`;

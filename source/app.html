@@ -38,6 +38,7 @@ h1:lang(ar){font-family:"Cormorant Garamond",serif!important;letter-spacing:.08e
 .dtag:lang(ar),.dcount:lang(ar){line-height:1.6}
 .hday p:lang(ar){font-style:normal;font-size:1.15rem;line-height:1.9}
 .fr-only::before{content:attr(data-note);display:block;direction:rtl;text-align:center;font-family:"Markazi Text",serif;font-size:1.05rem;color:var(--muted);background:var(--soft);border-radius:12px;padding:10px 14px;margin:18px auto 0;max-width:640px}
+html[dir=ltr] .fr-only::before{direction:ltr;font-family:Lora,serif;font-size:.92rem;font-style:italic}
 
 header{max-width:1100px;margin:0 auto;padding:20px 16px 0;text-align:center}
 header .ar{font-family:Amiri,serif;font-size:1.9rem;color:var(--back);line-height:1.6;margin-bottom:6px}
@@ -514,7 +515,7 @@ footer{background:#1f4a3f;color:#efe7d6;padding:40px 16px 28px;margin-top:20px}
 </header>
 <nav class="tabs">
   <button data-tab="paquets" class="on"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/></svg><span data-i18n="tab.paquets">Paquets</span></button>
-  <button data-tab="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="tab.quiz">Quiz</span> <span class="badge">1 850+</span></button>
+  <button data-tab="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="tab.quiz">Quiz</span> <span class="badge" data-i18n="badge">1 850+</span></button>
   <button data-tab="bilan"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-8.8-8.4C1.8 8.4 3.8 5 7 5c2 0 3.4 1.1 5 3 1.6-1.9 3-3 5-3 3.2 0 5.2 3.4 3.8 6.6C19 15.7 12 20 12 20z"/></svg><span data-i18n="tab.bilan">Bilan<span class="long">&nbsp;de mariage</span></span></button>
   <button data-tab="ressources"><svg viewBox="0 0 24 24"><path d="M7 21v-6l-2.5-3.5a2 2 0 0 1 3-2.6L10 12V4.5a1.5 1.5 0 0 1 3 0V11"/><path d="M13 9.5a1.5 1.5 0 0 1 3 0V12"/><path d="M16 11a1.5 1.5 0 0 1 3 0v4a6 6 0 0 1-6 6h-2"/></svg><span data-i18n="tab.ressources">Du'â<span class="long">&nbsp;et livres</span></span></button>
   <button data-tab="journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/><path d="M9 8h6"/></svg><span data-i18n="tab.journal">Journal</span></button>
@@ -608,7 +609,7 @@ const DTR = d => (TR[LANG] && TR[LANG].decks && TR[LANG].decks[d.id]) || {};
 // en arabe, chaque paquet garde son vrai nom arabe (قبل الارتباط, مودّة ورحمة…) ; le nom français reste au-dessus, en petit
 const dName = d => isRTL() ? d.ar : (DTR(d).name || d.name);
 const thName = th => (TR[LANG] && TR[LANG].themes && TR[LANG].themes[th.id]) || (isRTL() ? th.ar : th.name);
-const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : `${n} thèmes`;
+const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : trf("nThemes", "{n} thèmes", {n});
 (function applyLang(){
   if(!TR[LANG]) LANG = "fr";
   const h = document.documentElement;
@@ -895,7 +896,7 @@ function rulesHTML(d){
   return `<div class="card rules" style="--c:${d.color}">
     <div class="arch"></div>
     <div class="band"><span class="a">${d.ar}</span><span class="t">${tr("rules", "Règles du jeu")}</span></div>
-    <div class="q">${d.verse ? `<div class="verse">${d.verse.ar}</div>${isRTL() ? "" : `<div class="vfr">${d.verse.fr}</div>`}` : ""}<ol>${(DTR(d).rules || d.rules).map(r => `<li>${gl(r)}</li>`).join("")}</ol></div></div>`;
+    <div class="q">${d.verse ? `<div class="verse">${d.verse.ar}</div>${isRTL() ? "" : `<div class="vfr">${DTR(d).verse || d.verse.fr}</div>`}` : ""}<ol>${(DTR(d).rules || d.rules).map(r => `<li>${gl(r)}</li>`).join("")}</ol></div></div>`;
 }
 /* étoile à huit branches (deux carrés croisés), utilisée par le zellige du verso */
 function star8(cx, cy, R){
@@ -908,12 +909,13 @@ const MEDAL = `<svg viewBox="0 0 100 100"><path d="${star8(50,50,48)}" fill="rgb
 function backHTML(d){
   return `<div class="card back" style="--c:${d.color}">
     <svg class="pat" viewBox="0 0 63 88" preserveAspectRatio="xMidYMid slice"><defs>${ZELLIGE}</defs><rect width="63" height="88" fill="url(#zl)"/></svg>
-    <div class="inner"><div class="med">${MEDAL}<div class="ar">${d.ar}</div></div><div class="lat" lang="fr">${d.name}</div><div class="sub">${isRTL() ? "سكينة" : "Sakina"}</div></div></div>`;
+    <div class="inner"><div class="med">${MEDAL}<div class="ar">${d.ar}</div></div><div class="lat" lang="${isRTL() ? "fr" : LANG}">${isRTL() ? d.name : dName(d)}</div><div class="sub">${isRTL() ? "سكينة" : "Sakina"}</div></div></div>`;
 }
 const AMIS_DUA = {ar:"سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ", fr:"« Gloire et louange à Toi, ô Allah. J'atteste qu'il n'y a de divinité que Toi. Je Te demande pardon et je me repens à Toi. » L'invocation de fin d'assemblée.", src:"Rapporté par At-Tirmidhî"};
 const FAM_DUA = {ar:"رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِن ذُرِّيَّتِي، رَبَّنَا وَتَقَبَّلْ دُعَاءِ", fr:"« Seigneur, fais que j'accomplisse la prière, ainsi que mes descendants. Seigneur, exauce ma prière. » L'invocation d'Ibrâhîm pour sa famille.", src:"Ibrâhîm, 14:40"};
 function duaHTML(d){
-  const u = d.id === "amis" ? AMIS_DUA : d.id === "famille" ? FAM_DUA : DUA;
+  const k = d.id === "amis" ? "amis" : d.id === "famille" ? "famille" : "main";
+  const u = Object.assign({}, k === "amis" ? AMIS_DUA : k === "famille" ? FAM_DUA : DUA, (TR[LANG] && TR[LANG].dua && TR[LANG].dua[k]) || {});
   return `<div class="card rules dua" style="--c:${d.color}">
     <div class="arch"></div>
     <div class="band"><span class="a">دعاء</span>${isRTL() ? "" : `<span class="t">${tr("invocation", "Invocation")}</span>`}</div>
@@ -940,7 +942,7 @@ function renderDeckHome(){
   const HD = (TR[LANG] && TR[LANG].hday && TR[LANG].hday.length === HDAY.length) ? TR[LANG].hday : HDAY;
   const [ht, hs] = HD[Math.floor(Date.now()/86400000) % HD.length];
   $("#deckHome").innerHTML = `
-    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>« ${ht} »</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
+    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>${LANG === "en" ? `“${ht}”` : `« ${ht} »`}</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
     <h2 class="sec" id="decksTitle">${tr("choose", "Choisissez votre paquet")}</h2>
     <div class="deckgrid">${DECKS.map(d => `
       <button class="deckbox" data-d="${d.id}" style="--c:${d.color}">
@@ -1629,7 +1631,7 @@ $("#mWrite").onclick = () => {
 function addJournal(entry){
   const j = store.get("journal", []);
   j.unshift(Object.assign({id:Date.now(), date:new Date().toISOString()}, entry));
-  if(!store.set("journal", j)){ alert(NO_STORAGE_MSG); return false; }
+  if(!store.set("journal", j)){ alert(tr("noStorage", NO_STORAGE_MSG)); return false; }
   return true;
 }
 $("#wsave").onclick = () => {
@@ -1676,7 +1678,7 @@ function renderJournal(){
       <label for="ja">${tr("j.a", "Notre note")}</label><textarea id="ja" placeholder="${tr("j.aPh", "Ce que nous avons vécu, répondu, ressenti…")}"></textarea>
       <div class="actions"><button class="btn" id="jadd">${tr("j.add", "Ajouter au journal")}</button></div></div>
     ${j.length ? `<div class="actions"><button class="btn alt" id="jexp">${tr("j.export", "Télécharger le journal (.txt)")}</button></div>` : ""}
-    ${j.length ? j.map(e => `<article class="jent"><div class="jmeta"><span>${fmtDate(e.date)} · ${esc(jLbl(e.deck))} · ${esc(jLbl(e.theme))}</span><button class="link" data-del="${e.id}">${tr("b.del", "Supprimer")}</button></div><p class="jq">${esc(jLbl(e.text))}</p><p class="ja">${esc(e.answer)}</p></article>`).join("") : `<p class="empty">${tr("j.empty", "Le journal est encore vide.")}</p>`}
+    ${j.length ? j.map(e => `<article class="jent"><div class="jmeta"><span>${fmtDate(e.date)} · ${esc(jLbl(e.deck))} · ${esc(jLbl(e.theme))}</span><button class="link" data-del="${e.id}">${tr("j.del", tr("b.del", "Supprimer"))}</button></div><p class="jq">${esc(jLbl(e.text))}</p><p class="ja">${esc(e.answer)}</p></article>`).join("") : `<p class="empty">${tr("j.empty", "Le journal est encore vide.")}</p>`}
   </div>`;
   $("#jadd").onclick = () => {
     const a = $("#ja").value.trim(), q = $("#jq").value.trim();
@@ -1724,17 +1726,22 @@ const LV = {1:tr("q.l1", "Facile"), 2:tr("q.l2", "Moyen"), 3:tr("q.l3", "Diffici
 const QTR = () => (TR[LANG] && TR[LANG].quiz) || {};
 const qTranslated = c => { const L = QTR()[c.id]; return !!(L && L.length === c.q.length); };
 const qOf = c => { const L = QTR()[c.id]; return qTranslated(c) ? c.q.map((q, i) => Object.assign({}, q, {q:L[i][0], c:L[i][1], e:L[i][2], m:L[i][3] || q.m, tr:true})) : c.q; };
-const catName = c => isRTL() ? c.ar : c.name;
+// noms traduits (hors arabe) : TR[LANG].qnames pour les catégories et les modes spéciaux, TR[LANG].mixNames pour les mélanges
+const qn = id => (TR[LANG] && TR[LANG].qnames && TR[LANG].qnames[id]) || null;
+const mxn = (id, m) => isRTL() ? m.ar : ((TR[LANG] && TR[LANG].mixNames && TR[LANG].mixNames[id]) || m.name);
+const catName = c => isRTL() ? c.ar : (qn(c.id) || c.name);
 const groupName = g => (TR[LANG] && TR[LANG].groups && TR[LANG].groups[g]) || g;
 const catNote = c => (TR[LANG] && TR[LANG].notes && TR[LANG].notes[c.id]) || c.note;
 const whoList = () => { const L = TR[LANG] && TR[LANG].who; return L && L.length === WHO.length ? WHO.map((w, i) => Object.assign({}, w, L[i])) : WHO; };
 const chronoList = () => { const L = TR[LANG] && TR[LANG].chrono; return L && L.length === CHRONO.length ? CHRONO.map((s, i) => Object.assign({}, s, L[i])) : CHRONO; };
-const nQ = n => isRTL() ? `${tr("q.count", "questions")}: ${n}` : `${n} questions`;
+const nQ = n => isRTL() ? `${tr("q.count", "questions")}: ${n}` : trf("q.nQ", "{n} questions", {n});
 // Nombre de joueurs : 1 (solo) à 6, chacun son tour
 const MAXP = 6;
 let np = Math.min(MAXP, Math.max(1, store.get("np", store.get("duo", false) ? 2 : 1))), G = null;
 let names = store.get("names", []);
-for(let i = 0; i < MAXP; i++) if(!names[i]) names[i] = "Joueur " + (i + 1);
+const defName = i => tr("q.player", "Joueur") + " " + (i + 1);
+// un prénom resté « Joueur 2 » ou « Player 2 » suit la langue choisie
+for(let i = 0; i < MAXP; i++) if(!names[i] || /^(Joueur|Player|Speler) \d+$/.test(names[i])) names[i] = defName(i);
 const multi = () => np > 1;
 // questions par joueur : on garde à peu près la longueur d'une partie, au moins quelques questions chacun
 const perPlayer = (len, min) => Math.max(min, Math.floor(len / np));
@@ -1759,14 +1766,14 @@ function showLevels(id){
   const cats = catsOf(id);
   const pool = sp ? sp.pool() : cats.flatMap(c => c.q), cnt = l => pool.filter(q => q.d === l).length, b = store.get("best", {});
   const mx = MIXES[id];
-  const frName = sp ? sp.name : mx ? mx.name : cats[0].name;
+  const frName = sp ? (isRTL() ? sp.name : qn(id) || sp.name) : mx ? (isRTL() ? mx.name : mxn(id, mx)) : (isRTL() ? cats[0].name : catName(cats[0]));
   const color = sp ? sp.color : mx ? mx.color : cats[0].color;
   const ar = sp ? sp.ar : mx ? mx.ar : cats[0].ar;
   const [top, name] = isRTL() ? [frName, ar] : [ar, frName];
   const unit = sp ? sp.unit : tr("q.unitQ", "questions"), per = sp ? sp.per : QLEN;
   const rec = k => b[k] != null ? ` · ${tr("q.record", "record")} ${b[k]} %` : "";
   const lead = isRTL() ? `${tr("q.total", "المجموع")}: ${pool.length}. ${tr("q.perGame", "في كل جولة تُسحب عشوائيًا من المستوى المختار")}: ${per}.${sp ? sp.hint : ""}`
-    : `${pool.length} ${unit} en tout. À chaque partie, ${per} ${unit} sont tirés au hasard dans le niveau choisi.${sp ? sp.hint : ""}`;
+    : trf("q.lead", "{n} {u} en tout. À chaque partie, {p} {u} sont tirés au hasard dans le niveau choisi.", {n:pool.length, u:unit, p:per}) + (sp ? sp.hint : "");
   $("#qwrap").innerHTML = `<button class="link" id="quit">${tr("q.allQuiz", "← Tous les quiz")}</button>
     <div class="qbox lvlbox" style="--c:${color}"><span class="qar" ${isRTL() ? 'lang="fr"' : ""}><bdi>${top}</bdi></span><h2>${name}</h2>
       <p class="lead">${lead}</p>
@@ -1783,33 +1790,33 @@ function quizHome(){
   // en arabe : le nom arabe en grand, le nom français en petit au-dessus ; une case encore en français le signale
   const tile = (id, name, ar, color, sub, fr) => { const r = bestOf(id); const [top, big] = isRTL() ? [name, ar] : [ar, name];
     return `<button class="qcat" data-q="${id}" style="--c:${color}"><span class="qar" ${isRTL() ? 'lang="fr"' : ""}><bdi>${top}</bdi></span><b>${big}</b><small>${sub}${r != null ? ` · ${tr("q.record", "record")} ${r} %` : ""}${fr ? ` · ${tr("q.frNow", "")}` : ""}</small></button>`; };
-  const isFr = cats => isRTL() && !cats.every(qTranslated);
+  const isFr = cats => LANG !== "fr" && !cats.every(qTranslated);
   $("#qwrap").innerHTML = `
     <div class="mode"><span class="mlabel">${tr("q.players", "Joueurs")}</span>${Array.from({length: MAXP}, (_, i) => `<button data-n="${i + 1}" class="${np === i + 1 ? "on" : ""}">${i + 1}</button>`).join("")}</div>
-    <p class="mhint">${multi() ? (isRTL() ? `${tr("q.nPlayers", "عدد اللاعبين")}: ${np}. ${tr("q.turns", "")}` : `${np} joueurs, chacun son tour : les questions sont réparties à parts égales.`) : tr("q.solo", "Seul : battez votre record.")}</p>
-    ${multi() ? `<div class="names">${names.slice(0, np).map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="20" aria-label="Prénom du joueur ${i + 1}">`).join("")}</div>` : ""}
+    <p class="mhint">${multi() ? (isRTL() ? `${tr("q.nPlayers", "عدد اللاعبين")}: ${np}. ${tr("q.turns", "")}` : trf("q.multiHint", "{n} joueurs, chacun son tour : les questions sont réparties à parts égales.", {n:np})) : tr("q.solo", "Seul : battez votre record.")}</p>
+    ${multi() ? `<div class="names">${names.slice(0, np).map((n, i) => `<input data-i="${i}" value="${esc(n)}" maxlength="20" aria-label="${trf("q.playerN", "Prénom du joueur {i}", {i:i + 1})}">`).join("")}</div>` : ""}
     <h2 class="sec">${tr("q.special", "Modes spéciaux")}</h2>
     <div class="qcats">
-      ${tile("who","Qui suis-je ?","من أنا؟","#1f4a3f", isRTL() ? `${tr("q.unitWho", "")}: ${WHO.length}، ${tr("q.fourClues", "")}` : `${WHO.length} personnages, 4 indices chacun`, isRTL() && whoList() === WHO)}
-      ${tile("chrono","Chronologie","التسلسل الزمني","#8c2f39", isRTL() ? `${tr("q.unitChrono", "")}: ${CHRONO.length}، ${tr("q.toOrder", "")}` : `${CHRONO.length} frises à remettre dans l'ordre`, isRTL() && chronoList() === CHRONO)}
-      ${tile("mix","Grand mélange","منوّع","#5a4a3a", nQ(total), isFr(QUIZ))}
+      ${tile("who", isRTL() ? "Qui suis-je ?" : qn("who") || "Qui suis-je ?","من أنا؟","#1f4a3f", isRTL() ? `${tr("q.unitWho", "")}: ${WHO.length}، ${tr("q.fourClues", "")}` : trf("q.whoSub", "{n} personnages, 4 indices chacun", {n:WHO.length}), LANG !== "fr" && whoList() === WHO)}
+      ${tile("chrono", isRTL() ? "Chronologie" : qn("chrono") || "Chronologie","التسلسل الزمني","#8c2f39", isRTL() ? `${tr("q.unitChrono", "")}: ${CHRONO.length}، ${tr("q.toOrder", "")}` : trf("q.chronoSub", "{n} frises à remettre dans l'ordre", {n:CHRONO.length}), LANG !== "fr" && chronoList() === CHRONO)}
+      ${tile("mix", isRTL() ? MIXES.mix.name : mxn("mix", MIXES.mix),"منوّع","#5a4a3a", nQ(total), isFr(QUIZ))}
     </div>
-    ${groups.map(g => `<h2 class="sec">${groupName(g)}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, m.name, m.ar, m.color, isRTL() ? `${nQ(catsOf(k).reduce((s,c) => s + c.q.length, 0))}، ${(TR[LANG].mixSub || {})[k] || ""}` : `${catsOf(k).reduce((s,c) => s + c.q.length, 0)} questions, ${m.sub}`, isFr(catsOf(k)))).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, c.name, c.ar, c.color, nQ(c.q.length), isFr([c]))).join("")}</div>`).join("")}`;
+    ${groups.map(g => `<h2 class="sec">${groupName(g)}</h2><div class="qcats">${Object.entries(MIXES).filter(([k,m]) => m.group === g).map(([k,m]) => tile(k, isRTL() ? m.name : mxn(k, m), m.ar, m.color, isRTL() ? `${nQ(catsOf(k).reduce((s,c) => s + c.q.length, 0))}، ${(TR[LANG].mixSub || {})[k] || ""}` : trf("q.mixSub", "{n} questions, {s}", {n:catsOf(k).reduce((s,c) => s + c.q.length, 0), s:((TR[LANG] && TR[LANG].mixSub) || {})[k] || m.sub}), isFr(catsOf(k)))).join("")}${QUIZ.filter(c => c.group === g).map(c => tile(c.id, isRTL() ? c.name : catName(c), c.ar, c.color, nQ(c.q.length), isFr([c]))).join("")}</div>`).join("")}`;
   $$("#qwrap .mode button").forEach(x => x.onclick = () => { np = +x.dataset.n; store.set("np", np); quizHome(); });
-  $$("#qwrap .names input").forEach(inp => inp.oninput = e => { const i = +inp.dataset.i; names[i] = e.target.value.trim() || ("Joueur " + (i + 1)); store.set("names", names); });
+  $$("#qwrap .names input").forEach(inp => inp.oninput = e => { const i = +inp.dataset.i; names[i] = e.target.value.trim() || defName(i); store.set("names", names); });
   $$("#qwrap .qcat").forEach(x => x.onclick = () => showLevels(x.dataset.q));
 }
 function start(id, lvl){
   lvl = lvl || 0;
   // nombre de questions : un multiple du nombre de joueurs, pour que chacun en ait autant
   const take = (pool, len, min) => { let n = Math.min(pool.length, perPlayer(len, min) * np); n -= n % np; return shuffle(pool).slice(0, Math.max(n, Math.min(np, pool.length))); };
-  if(id === "who"){ const W = whoList(), pool = lvl ? W.filter(w => w.d === lvl) : W; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:isRTL() ? "من أنا؟" : "Qui suis-je ?"}; }
-  else if(id === "chrono"){ const C = chronoList(), pool = lvl ? C.filter(c => c.d === lvl) : C; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:isRTL() ? "التسلسل الزمني" : "Chronologie"}; }
+  if(id === "who"){ const W = whoList(), pool = lvl ? W.filter(w => w.d === lvl) : W; G = {type:"who", qs:take(pool, WHO_LEN, 2), per:4, name:isRTL() ? "من أنا؟" : qn("who") || "Qui suis-je ?"}; }
+  else if(id === "chrono"){ const C = chronoList(), pool = lvl ? C.filter(c => c.d === lvl) : C; G = {type:"chrono", qs:take(pool, CHRONO_LEN, 2), per:4, name:isRTL() ? "التسلسل الزمني" : qn("chrono") || "Chronologie"}; }
   else {
     const cats = catsOf(id);
     let pool = cats.flatMap(c => qOf(c).map(q => Object.assign({}, q, {cat:c})));
     if(lvl) pool = pool.filter(q => q.d === lvl);
-    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? (isRTL() ? MIXES[id].ar : MIXES[id].name) : catName(cats[0])};
+    G = {type:"mcq", qs:take(pool, QLEN, 3), per:1, name: MIXES[id] ? mxn(id, MIXES[id]) : catName(cats[0])};
   }
   Object.assign(G, {id: lvl ? id + ":" + lvl : id, base:id, lvl, i:0, np, score:Array(np).fill(0)});
   render();
@@ -1858,7 +1865,7 @@ function showWho(){
     </div>`;
   const draw = () => {
     $("#clues").innerHTML = w.k.slice(0, shown).map((k,i) => `<li><span class="ci">${tr("q.clue", "Indice")} ${i+1}</span><span dir="auto">${gl(k)}</span></li>`).join("");
-    $("#pts").textContent = isRTL() ? `${tr("q.ptsAtStake", "النقاط الممكنة")}: ${5-shown}` : `${5-shown} point${5-shown > 1 ? "s" : ""} en jeu`;
+    $("#pts").textContent = isRTL() ? `${tr("q.ptsAtStake", "النقاط الممكنة")}: ${5-shown}` : trf(5-shown > 1 ? "q.ptsN" : "q.pts1", 5-shown > 1 ? "{n} points en jeu" : "{n} point en jeu", {n:5-shown});
     $("#more").hidden = shown >= 4;
   };
   draw();
@@ -1869,7 +1876,7 @@ function showWho(){
     $$("#qwrap .opts button").forEach((x,k) => { x.disabled = true; if(opts[k] === w.a) x.classList.add("ok"); });
     if(!ok) b.classList.add("ko");
     G.score[cur()] += pts;
-    $("#pts").textContent = isRTL() ? `${tr("q.pts", "النقاط")}: ${ok ? "+" + pts : 0}` : (ok ? `+${pts} point${pts > 1 ? "s" : ""}` : "0 point");
+    $("#pts").textContent = isRTL() ? `${tr("q.pts", "النقاط")}: ${ok ? "+" + pts : 0}` : (ok ? trf(pts > 1 ? "q.gainN" : "q.gain1", pts > 1 ? "+{n} points" : "+{n} point", {n:pts}) : tr("q.gain0", "0 point"));
     explain(ok, gl(w.e) + (w.y ? `<div class="why"><b>${tr("q.why", "Pourquoi ces indices ?")}</b><ol>${w.y.map((y,i) => `<li><em>${gl(w.k[i])}</em><br>${gl(y)}</li>`).join("")}</ol></div>` : ""));
   });
 }
@@ -1891,7 +1898,7 @@ function showChrono(){
     order.forEach((i,pos) => { const ok = items[i].k === pos; if(ok) good++; btns[i].classList.remove("sel"); btns[i].classList.add(ok ? "ok" : "ko"); });
     btns.forEach(b => b.disabled = true); $("#reset").disabled = true; $("#check").disabled = true;
     G.score[cur()] += good;
-    $("#expl").innerHTML = `<b class="${good === 4 ? "g" : "r"}">${isRTL() ? `${tr("q.wellPlaced", "في مكانها الصحيح")}: ${good} / 4` : `${good} / 4 bien placé${good > 1 ? "s" : ""}.`}</b><ol class="corr" dir="auto">${s.items.map(it => `<li><b>${it[1]}</b> · ${gl(it[0])}</li>`).join("")}</ol><span dir="auto">${gl(s.e)}</span>`;
+    $("#expl").innerHTML = `<b class="${good === 4 ? "g" : "r"}">${isRTL() ? `${tr("q.wellPlaced", "في مكانها الصحيح")}: ${good} / 4` : trf(good > 1 ? "q.placedN" : "q.placed1", good > 1 ? "{n} / 4 bien placés." : "{n} / 4 bien placé.", {n:good})}</b><ol class="corr" dir="auto">${s.items.map(it => `<li><b>${it[1]}</b> · ${gl(it[0])}</li>`).join("")}</ol><span dir="auto">${gl(s.e)}</span>`;
     $("#expl").classList.add("show"); nextBtn();
   };
 }
@@ -1905,7 +1912,7 @@ function showScore(){
     big = `<ol class="ranking">${rank.map(r => `<li class="${r.s === top ? "win" : ""}"><span>${esc(names[r.k])}</span><b>${r.s} / ${per}</b></li>`).join("")}</ol>`;
     msg = winners.length === G.np ? tr("q.tieAll", "Égalité parfaite, bârak Allâhu fîkum !")
       : winners.length > 1 ? `${tr("q.tie", "Ex aequo :")} ${winners.map(w => esc(names[w.k])).join(tr("q.and", " et "))}. ${tr("q.revenge", "Revanche ?")}`
-      : `${isRTL() ? `${tr("q.winner", "الفائز")}: ${esc(names[winners[0].k])}` : `${esc(names[winners[0].k])} l'emporte`}. ${tr("q.revenge", "Revanche ?")}`;
+      : `${isRTL() ? `${tr("q.winner", "الفائز")}: ${esc(names[winners[0].k])}` : trf("q.wins", "{w} l'emporte", {w:esc(names[winners[0].k])})}. ${tr("q.revenge", "Revanche ?")}`;
   } else {
     const pct = Math.round(G.score[0] / per * 100); saveBest(G.id, pct);
     big = `${G.score[0]} / ${per}`;
