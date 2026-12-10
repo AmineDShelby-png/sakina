@@ -159,7 +159,7 @@ TR.en = {
    rules: ["Draw a challenge on Friday for the whole week, or one a day during the holidays.", "The whole family takes part, parents included.", "A challenge can be adapted to the children's age, but never refused.", "Record your completed challenges in the journal."]}
  },
  dua: {
-  main: {fr: "“Our Lord, make our spouses and our descendants the comfort of our eyes, and make us a model for the God-conscious.”", src: "Al-Furqân, 25:74"},
+  main: {fr: "“Our Lord, make our spouses and our descendants the comfort of our eyes, and make us a model for the pious.”", src: "Al-Furqân, 25:74"},
   amis: {fr: "“Glory and praise be to You, O Allah. I bear witness that there is no deity but You. I ask Your forgiveness and I turn to You in repentance.” The supplication at the end of a gathering.", src: "Reported by At-Tirmidhî"},
   famille: {fr: "“My Lord, make me one who establishes prayer, and my descendants too. Our Lord, accept my supplication.” The supplication of Ibrâhîm for his family.", src: "Ibrâhîm, 14:40"}
  },

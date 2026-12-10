@@ -83,7 +83,8 @@ const BOOK_CATS = [["bases","Les bases"],["sira","La Sîra"],["mariage","Mariage
 
 // traductions : TR[LANG].duas et TR[LANG].books suivent l'ordre exact des listes françaises
 const RT = k => { const L = TR[LANG] && TR[LANG][k], F = k === "duas" ? DUAS : BOOKS; return L && L.length === F.length ? L : null; };
-const duaT = d => { const L = RT("duas"); return L ? Object.assign({}, d, L[DUAS.indexOf(d)], {tr:"", fr:""}) : d; };
+// en arabe, la translittération et la traduction disparaissent ; dans les autres langues, la traduction remplace le français
+const duaT = d => { const L = RT("duas"); return L ? Object.assign({}, d, L[DUAS.indexOf(d)], isRTL() ? {tr:"", fr:""} : {}) : d; };
 const bookT = b => { const L = RT("books"); return L ? Object.assign({}, b, L[BOOKS.indexOf(b)]) : b; };
 const resCat = (cats, k) => ((TR[LANG] && TR[LANG].resCats) || {})[k] || cats.find(c => c[0] === k)[1];
 const LVL = {"Débutant":[1,"r.l1"], "Intermédiaire":[2,"r.l2"], "Avancé":[3,"r.l3"]};
@@ -113,7 +114,7 @@ function renderRessources(){
         <div class="dhead"><span class="dcat">${resCat(DUA_CATS, d.cat)}</span><h3>${d.t}</h3></div>
         <p class="dar" lang="ar" dir="rtl">${d.ar}</p>
         ${d.tr ? `<p class="dtr">${d.tr}</p>` : ""}
-        ${d.fr ? `<p class="dfr">« ${d.fr} »</p>` : ""}
+        ${d.fr ? `<p class="dfr">${QT(d.fr)}</p>` : ""}
         <div class="dfoot"><span class="dsrc">${gl(d.src)}</span><button class="btn alt sm" data-copy="${DUAS.indexOf(d0)}">${tr("r.copy", "Copier")}</button></div>
         ${d.note ? `<p class="dnote">${gl(d.note)}</p>` : ""}
       </article>`; }).join("")
@@ -127,5 +128,5 @@ function renderRessources(){
   </div>`;
   $$("#ressources [data-rt]").forEach(b => b.onclick = () => { RES_TAB = b.dataset.rt; RES_CAT = "all"; renderRessources(); });
   $$("#ressources [data-rc]").forEach(b => b.onclick = () => { RES_CAT = b.dataset.rc; renderRessources(); });
-  $$("#ressources [data-copy]").forEach(b => b.onclick = () => { const d = duaT(DUAS[+b.dataset.copy]); copyText(`${d.t}\n\n${d.ar}\n\n${d.tr ? d.tr + "\n\n" : ""}${d.fr ? "« " + d.fr + " »\n" : ""}(${d.src})\n\n${tr("r.sign", "Sakina")}`); });
+  $$("#ressources [data-copy]").forEach(b => b.onclick = () => { const d = duaT(DUAS[+b.dataset.copy]); copyText(`${d.t}\n\n${d.ar}\n\n${d.tr ? d.tr + "\n\n" : ""}${d.fr ? QT(d.fr) + "\n" : ""}(${d.src})\n\n${tr("r.sign", "Sakina")}`); });
 }

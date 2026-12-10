@@ -610,6 +610,9 @@ const DTR = d => (TR[LANG] && TR[LANG].decks && TR[LANG].decks[d.id]) || {};
 const dName = d => isRTL() ? d.ar : (DTR(d).name || d.name);
 const thName = th => (TR[LANG] && TR[LANG].themes && TR[LANG].themes[th.id]) || (isRTL() ? th.ar : th.name);
 const nThemes = n => LANG === "ar" ? `${n} ${n === 1 ? tr("themes1") : n === 2 ? tr("themes2") : tr("themesN")}` : trf("nThemes", "{n} thèmes", {n});
+// ponctuation selon la langue : espace avant « : » et guillemets « » en français et en arabe, “ ” ailleurs
+const SEP = () => (LANG === "fr" || LANG === "ar") ? " : " : ": ";
+const QT = s => (LANG === "fr" || LANG === "ar") ? `« ${s} »` : `“${s}”`;
 (function applyLang(){
   if(!TR[LANG]) LANG = "fr";
   const h = document.documentElement;
@@ -638,11 +641,14 @@ if(isRTL()){
 
 /* ---------- glossaire ---------- */
 const GL_IDX = new Map();
-GLOSS.forEach((g,i) => { if(g.auto !== false) g.w.forEach(v => GL_IDX.set(v.toLowerCase(), i)); });
+// une traduction peut être un texte (la définition) ou un objet {w, d} qui donne aussi les formes du mot dans cette langue
+const glT = i => { const L = TR[LANG] && TR[LANG].gloss; return L && L.length === GLOSS.length ? L[i] : null; };
+const glW = i => { const t = glT(i); return t && typeof t === "object" && t.w ? t.w : GLOSS[i].w; };
+GLOSS.forEach((g,i) => { if(g.auto !== false) glW(i).forEach(v => GL_IDX.set(v.toLowerCase(), i)); });
 const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const GL_RE = new RegExp("(?<![\\p{L}\\p{M}-])(" + [...GL_IDX.keys()].sort((a,b) => b.length-a.length).map(reEsc).join("|") + ")(?![\\p{L}\\p{M}])", "giu");
 // traduction d'un mot du lexique : TR[LANG].gloss suit l'ordre de GLOSS ; en arabe, le titre devient le mot arabe et la translittération passe en dessous
-const glossT = g => { const L = TR[LANG] && TR[LANG].gloss; if(!(L && L.length === GLOSS.length)) return g; const t = L[GLOSS.indexOf(g)]; return isRTL() ? {w:[g.ar || g.w[0]], ar:g.w.join(" · "), d:t, src:g} : Object.assign({}, g, {d:t}); };
+const glossT = g => { const t0 = glT(GLOSS.indexOf(g)); if(t0 == null) return g; const t = typeof t0 === "object" ? t0 : {d:t0}; return isRTL() ? {w:[g.ar || g.w[0]], ar:g.w.join(" · "), d:t.d, src:g} : Object.assign({}, g, t); };
 function gl(t){ return String(t).replace(GL_RE, m => { const i = GL_IDX.get(m.toLowerCase()); return i === undefined ? m : `<span class="gl" data-g="${i}">${m}</span>`; }); }
 document.addEventListener("click", e => {
   const g = e.target.closest(".gl"), pop = $("#pop");
@@ -1690,7 +1696,7 @@ function renderJournal(){
     store.set("journal", store.get("journal", []).filter(e => String(e.id) !== b.dataset.del)); renderJournal();
   });
   if($("#jexp")) $("#jexp").onclick = () => {
-    const txt = tr("j.file", "Journal Sakina") + "\n\n" + j.map(e => `${fmtDate(e.date)} · ${jLbl(e.deck)} · ${jLbl(e.theme)}\n${tr("j.fq", "Question")} : ${jLbl(e.text)}\n${tr("j.fa", "Nos réponses")} : ${e.answer}\n`).join("\n");
+    const txt = tr("j.file", "Journal Sakina") + "\n\n" + j.map(e => `${fmtDate(e.date)} · ${jLbl(e.deck)} · ${jLbl(e.theme)}\n${tr("j.fq", "Question")}${SEP()}${jLbl(e.text)}\n${tr("j.fa", "Nos réponses")}${SEP()}${e.answer}\n`).join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([txt], {type:"text/plain;charset=utf-8"}));
     a.download = "journal-sakina.txt"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
