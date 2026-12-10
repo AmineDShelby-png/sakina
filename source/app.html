@@ -948,7 +948,7 @@ function renderDeckHome(){
   const HD = (TR[LANG] && TR[LANG].hday && TR[LANG].hday.length === HDAY.length) ? TR[LANG].hday : HDAY;
   const [ht, hs] = HD[Math.floor(Date.now()/86400000) % HD.length];
   $("#deckHome").innerHTML = `
-    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>${LANG === "en" ? `“${ht}”` : `« ${ht} »`}</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
+    <div class="hday"><span class="lbl">${tr("hday", "Hadith du jour")}</span><p>${QT(ht)}</p><small>${tr("rapporte", "Rapporté par")} ${gl(hs)}</small></div>
     <h2 class="sec" id="decksTitle">${tr("choose", "Choisissez votre paquet")}</h2>
     <div class="deckgrid">${DECKS.map(d => `
       <button class="deckbox" data-d="${d.id}" style="--c:${d.color}">
