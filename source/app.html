@@ -622,7 +622,7 @@ const QT = s => (LANG === "fr" || LANG === "ar") ? `« ${s} »` : `“${s}”`;
   // les rubriques pas encore traduites restent en français, de gauche à droite, avec une petite note
   if(LANG !== "fr") ["bilan","ressources","journal","lexique"].filter(id => !(TR[LANG].sections || []).includes(id)).forEach(id => { const s = $("#" + id); s.lang = "fr"; s.dir = "ltr"; s.classList.add("fr-only"); s.dataset.note = tr("frOnly", ""); });
   $("#langs").innerHTML = LANGS.map(([k, n]) => `<button data-l="${k}" lang="${k}" class="${k === LANG ? "on" : ""}">${n}</button>`).join("");
-  $$("#langs button").forEach(b => b.onclick = () => { if(b.dataset.l === LANG) return; try{ localStorage.setItem("sakina-lang", JSON.stringify(b.dataset.l)); }catch(e){} location.reload(); });
+  $$("#langs button").forEach(b => b.onclick = () => { if(b.dataset.l === LANG) return; try{ localStorage.setItem("sakina-lang", JSON.stringify(b.dataset.l)); }catch(e){} const on = $("nav.tabs button.on"); try{ sessionStorage.setItem("sakina-tab", on ? on.dataset.tab : "paquets"); }catch(e){} const u = new URL(location.href); u.searchParams.delete("lang"); u.hash = ""; if(u.href === location.href) location.reload(); else location.replace(u.href); });
 })();
 // en arabe, la formule ﷺ (et ﷻ) est dessinée très grande par la police de secours : on la ramène à la taille du texte
 if(isRTL()){
@@ -1352,7 +1352,6 @@ function sceneFx(b, d, type, sc){
     const v = $("#deckView"); v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 1400);
     ov.animate([{opacity:1}, {opacity:0}], {duration:400, fill:"forwards"}).onfinish = () => ov.remove();
     document.querySelectorAll(".pk-card").forEach(c => c.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => c.remove());
-    const hd = $("#deckView .dvhead"); if(hd){ const a = hd.getBoundingClientRect(), y = a.top + a.height / 2; burst(W * .2, y, d.color, 90, type, 1.3); burst(W * .8, y, d.color, 90, type, 1.3); }
   };
   ov.onclick = finish;
   ov.animate([{opacity:0}, {opacity:1}], {duration:300, fill:"forwards"});
@@ -1421,7 +1420,6 @@ function teaFx(b, d, type){
     const v = $("#deckView"); v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 1400);
     ov.animate([{opacity:1}, {opacity:0}], {duration:400, fill:"forwards"}).onfinish = () => ov.remove();
     document.querySelectorAll(".pk-card").forEach(c => c.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => c.remove());
-    const hd = $("#deckView .dvhead"); if(hd){ const a = hd.getBoundingClientRect(), y = a.top + a.height / 2; burst(W * .2, y, d.color, 90, type, 1.3); burst(W * .8, y, d.color, 90, type, 1.3); }
   };
   ov.onclick = finish;
   ov.animate([{opacity:0}, {opacity:1}], {duration:300, fill:"forwards"});
@@ -1505,7 +1503,6 @@ function openDeckFx(b){
     const v = $("#deckView"); v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 1400);
     ov.animate([{opacity:1}, {opacity:0}], {duration:350, fill:"forwards"}).onfinish = () => ov.remove();
     document.querySelectorAll(".pk-card").forEach(c => c.animate([{opacity:1}, {opacity:0}], {duration:300, fill:"forwards"}).onfinish = () => c.remove());
-    const hd = $("#deckView .dvhead"); if(hd){ const a = hd.getBoundingClientRect(), y = a.top + a.height / 2; burst(W * .2, y, d.color, 90, type, 1.3); burst(W * .8, y, d.color, 90, type, 1.3); }
   };
   ov.onclick = finish;
   ov.animate([{opacity:0}, {opacity:1}], {duration:300, fill:"forwards"});
@@ -1941,6 +1938,10 @@ renderFooter();
 </script>
 <script>
 /*@@RES@@*/
+</script>
+<script>
+// après un changement de langue, on revient sur l'onglet qui était ouvert
+try{ const t = sessionStorage.getItem("sakina-tab"); sessionStorage.removeItem("sakina-tab"); if(t && t !== "paquets"){ const b = $(`nav.tabs button[data-tab="${t}"]`); if(b) b.click(); } }catch(e){}
 </script>
 </body>
 </html>
