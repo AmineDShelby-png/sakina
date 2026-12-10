@@ -1,4 +1,4 @@
-/* نقاش (Débats du foyer) : traduction arabe par le sens, avec les termes juridiques exacts */
+/* نقاش (Débats du foyer): traduction arabe par le sens, avec les termes juridiques exacts */
 Object.assign(TR.ar.cards, {
  "d-femme": [
   "في الإسلام، النفقة على الزوج. فهل ينبغي للمرأة مع ذلك أن تشارك في مصاريف البيت؟",

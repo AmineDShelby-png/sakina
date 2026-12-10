@@ -1,4 +1,4 @@
-/* تحدّيات (Défis à deux) : « Douceur » en forme de mission (masdar), valable pour l'époux comme pour l'épouse ;
+/* تحدّيات (Défis à deux): « Douceur » en forme de mission (masdar), valable pour l'époux comme pour l'épouse ;
    « Foi » et « Aventure » au duel, qui s'adresse exactement aux deux. */
 Object.assign(TR.ar.cards, {
  "f-douceur": [

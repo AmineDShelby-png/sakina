@@ -1,4 +1,4 @@
-/* عائلة et تحدّيات العائلة (En famille, Défis en famille) : arabe simple, adapté à l'âge,
+/* عائلة et تحدّيات العائلة (En famille, Défis en famille): arabe simple, adapté à l'âge,
    formulé pour les garçons comme pour les filles. */
 Object.assign(TR.ar.cards, {
  "f-petits": [

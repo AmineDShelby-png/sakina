@@ -1,4 +1,4 @@
-/* مودّة ورحمة (Un an après) : traduction arabe par le sens, formulations neutres (la question va à l'époux comme à l'épouse) */
+/* مودّة ورحمة (Un an après): traduction arabe par le sens, formulations neutres (la question va à l'époux comme à l'épouse) */
 Object.assign(TR.ar.cards, {
  "souv": [
   "أيّ لحظة من سنتنا الأولى تستحق أن تُعاش مرة أخرى كما هي؟",

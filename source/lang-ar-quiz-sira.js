@@ -1,4 +1,4 @@
-/* المسابقات : السيرة (sira), traduction arabe par le sens. Format : [question, [bonne réponse, 3 autres], explication] */
+/* المسابقات: السيرة (sira), traduction arabe par le sens. Format: [question, [bonne réponse, 3 autres], explication] */
 TR.ar.quiz.sira = [
  ["في أيّ شهر قمريّ وُلد النبي ﷺ؟", ["ربيع الأول", "رمضان", "محرّم", "شعبان"], "على القول المشهور، وُلد يوم الاثنين من شهر ربيع الأول، عامَ الفيل."],
  ["كم كان عمر النبي ﷺ حين مات جدّه عبد المطلب؟", ["8 سنوات", "3 سنوات", "12 سنة", "20 سنة"], "لمّا مات جدّه وهو ابن ثماني سنين، كفله عمّه أبو طالب."],
