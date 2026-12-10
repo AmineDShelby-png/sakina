@@ -100,6 +100,8 @@ h2.sec{font-family:"Cormorant Garamond",serif;font-size:1.55rem;color:var(--back
 
 /* glossaire */
 .gl{border-bottom:1px dotted currentColor;cursor:help;white-space:nowrap}
+.ayah{display:block;font-family:Amiri,serif!important;font-size:1.25em;line-height:1.9;text-align:center;margin:.35em 0 .1em;unicode-bidi:isolate}
+.ayt{display:block;font-style:italic;opacity:.85;text-align:center;margin-bottom:.35em}
 .gl::after{content:"*";font-size:.72em;vertical-align:super;color:var(--goldd);margin-left:1px}
 #pop{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);width:min(460px,calc(100% - 32px));background:#22302b;color:#f4efe6;border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.2s;z-index:50}
 #pop.show{opacity:1;pointer-events:auto;transform:translateX(-50%)}
@@ -649,7 +651,7 @@ const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const GL_RE = new RegExp("(?<![\\p{L}\\p{M}-])(" + [...GL_IDX.keys()].sort((a,b) => b.length-a.length).map(reEsc).join("|") + ")(?![\\p{L}\\p{M}])", "giu");
 // traduction d'un mot du lexique : TR[LANG].gloss suit l'ordre de GLOSS ; en arabe, le titre devient le mot arabe et la translittération passe en dessous
 const glossT = g => { const t0 = glT(GLOSS.indexOf(g)); if(t0 == null) return g; const t = typeof t0 === "object" ? t0 : {d:t0}; return isRTL() ? {w:[g.ar || g.w[0]], ar:g.w.join(" · "), d:t.d, src:g} : Object.assign({}, g, t); };
-function gl(t){ return String(t).replace(GL_RE, m => { const i = GL_IDX.get(m.toLowerCase()); return i === undefined ? m : `<span class="gl" data-g="${i}">${m}</span>`; }); }
+function gl(t){ return String(t).replace(GL_RE, m => { const i = GL_IDX.get(m.toLowerCase()); return i === undefined ? m : `<span class="gl" data-g="${i}">${m}</span>`; }).replace(/⟦([^|⟧]+)(?:\|([^⟧]*))?⟧([.,:;!?]?)/g, (m,a,b,p) => `<span class="ayah" lang="ar" dir="rtl">﴿${a}﴾</span>` + (b ? `<span class="ayt">(${b})${p}</span>` : p)); }
 document.addEventListener("click", e => {
   const g = e.target.closest(".gl"), pop = $("#pop");
   if(g){
