@@ -43,7 +43,7 @@ TR.en.chrono = [
 {t:"The expeditions of years 7 and 8", items:[["Khaybar","year 7"],["Mu'ta","year 8, Jumâdâ"],["Opening of Mecca","year 8, Ramadan"],["Hunayn","year 8, Shawwâl"]],
  e:"In just over a year, Islam prevailed throughout the Hijaz."},
 {t:"The end of the mission", items:[["Expedition of Tabûk","year 9, Rajab"],["Pilgrimage led by Sayyidunâ Abû Bakr","year 9, Dhû al-Hijja"],["Farewell Pilgrimage","year 10"],["Death of the Prophet ﷺ","year 11"]],
- e:"“Today I have perfected your religion for you” was revealed during the Farewell Pilgrimage."},
+ e:"⟦الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ|Today I have perfected your religion for you⟧ was revealed during the Farewell Pilgrimage."},
 {t:"The preservation of the Qur'an", items:[["Compilation under Sayyidunâ Abû Bakr","around 633"],["Official copies of Sayyidunâ 'Uthmân","around 650"],["Vowel dots of Abû al-Aswad ad-Du'alî","around 670"],["Today's vowel signs, by Al-Khalîl","around 770"]],
  e:"The text did not change: only the script was made easier to read."},
 {t:"The Abbasids", items:[["The Abbasids come to power","750"],["Founding of Baghdad","762"],["Caliphate of Hârûn ar-Rashîd","786"],["The Mongols destroy Baghdad","1258"]],

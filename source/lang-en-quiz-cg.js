@@ -85,7 +85,7 @@ TR.en.quiz.cg = [
  ["How deep is the Mariana Trench, the deepest point in the oceans?", ["About 11,000 m", "About 4,000 m", "About 8,800 m", "About 20,000 m"], "About 11,000 metres, in the Pacific. Everest would disappear in it completely."],
  ["Which metal conducts electricity best?", ["Silver", "Copper", "Gold", "Aluminium"], "Silver, but copper is mostly used, as it is almost as good and much cheaper."],
  ["How many chromosomes does a human cell have?", ["46", "23", "48", "64"], "46, or 23 pairs, one of which determines sex."],
- ["Which is the only food that almost never goes off, found still edible in Egyptian tombs?", ["Honey", "Rice", "Salt", "Sugar"], "Honey, thanks to its low water content and its acidity. “Healing for people”, says the Qur'an (An-Nahl, 16:69)."],
+ ["Which is the only food that almost never goes off, found still edible in Egyptian tombs?", ["Honey", "Rice", "Salt", "Sugar"], "Honey, thanks to its low water content and its acidity. ⟦شِفَاءٌ لِلنَّاسِ|Healing for people⟧, says the Qur'an (An-Nahl, 16:69)."],
  ["Roughly what is the speed of sound in air?", ["340 m/s", "34 m/s", "3,400 m/s", "300,000 km/s"], "About 340 metres per second. Counting the seconds between lightning and thunder tells you how far away the storm is."],
  ["Which unit measures the frequency of a sound?", ["The hertz", "The decibel", "The watt", "The pascal"], "The hertz measures frequency, the decibel the loudness of the sound."],
  ["Who invented the reading system for the blind?", ["Louis Braille", "Valentin Haüy", "Helen Keller", "Charles Barbier"], "Louis Braille, blind since childhood, invented it at the age of 15, in 1824."],

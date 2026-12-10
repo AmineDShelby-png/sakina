@@ -85,7 +85,7 @@ TR.nl.quiz.cg = [
  ["Hoe diep is de Marianentrog, het diepste punt van de oceanen?", ["Ongeveer 11.000 m", "Ongeveer 4.000 m", "Ongeveer 8.800 m", "Ongeveer 20.000 m"], "Ongeveer 11.000 meter, in de Stille Oceaan. De Everest zou er volledig in verdwijnen."],
  ["Welk metaal geleidt elektriciteit het best?", ["Zilver", "Koper", "Goud", "Aluminium"], "Zilver, maar meestal gebruikt men koper, dat bijna even goed en veel goedkoper is."],
  ["Hoeveel chromosomen telt een menselijke cel?", ["46", "23", "48", "64"], "46, of 23 paren, waarvan één paar het geslacht bepaalt."],
- ["Wat is het enige voedsel dat bijna nooit bederft en nog eetbaar werd teruggevonden in Egyptische graven?", ["Honing", "Rijst", "Zout", "Suiker"], "Honing, dankzij het lage watergehalte en de zuurtegraad. “Genezing voor de mensen”, zegt de Koran (An-Nahl, 16:69)."],
+ ["Wat is het enige voedsel dat bijna nooit bederft en nog eetbaar werd teruggevonden in Egyptische graven?", ["Honing", "Rijst", "Zout", "Suiker"], "Honing, dankzij het lage watergehalte en de zuurtegraad. ⟦شِفَاءٌ لِلنَّاسِ|Genezing voor de mensen⟧, zegt de Koran (An-Nahl, 16:69)."],
  ["Wat is ongeveer de snelheid van het geluid in de lucht?", ["340 m/s", "34 m/s", "3.400 m/s", "300.000 km/s"], "Ongeveer 340 meter per seconde. Door de seconden tussen bliksem en donder te tellen, weet je hoever het onweer is."],
  ["Met welke eenheid meet men de frequentie van een geluid?", ["De hertz", "De decibel", "De watt", "De pascal"], "De hertz meet de frequentie, de decibel de geluidssterkte."],
  ["Wie vond het leesschrift voor blinden uit?", ["Louis Braille", "Valentin Haüy", "Helen Keller", "Charles Barbier"], "Louis Braille, blind sinds zijn kindertijd, vond het in 1824 uit, op 15-jarige leeftijd."],

@@ -43,7 +43,7 @@ TR.nl.chrono = [
 {t:"De veldtochten van de jaren 7 en 8", items:[["Khaybar","jaar 7"],["Mu'ta","jaar 8, jumâdâ"],["Opening van Mekka","jaar 8, ramadan"],["Hunayn","jaar 8, shawwâl"]],
  e:"In iets meer dan een jaar kreeg de islam de overhand in de hele Hidjaz."},
 {t:"Het einde van de zending", items:[["Veldtocht van Tabûk","jaar 9, rajab"],["Bedevaart geleid door Sayyidunâ Abû Bakr","jaar 9, dhû al-hijja"],["Afscheidsbedevaart","jaar 10"],["Overlijden van de Profeet ﷺ","jaar 11"]],
- e:"“Vandaag heb Ik jullie godsdienst voor jullie vervolmaakt” werd geopenbaard tijdens de Afscheidsbedevaart."},
+ e:"⟦الْيَوْمَ أَكْمَلْتُ لَكُمْ دِينَكُمْ|Vandaag heb Ik jullie godsdienst voor jullie vervolmaakt⟧ werd geopenbaard tijdens de Afscheidsbedevaart."},
 {t:"Het behoud van de Koran", items:[["Samenstelling onder Sayyidunâ Abû Bakr","rond 633"],["Officiële afschriften van Sayyidunâ 'Uthmân","rond 650"],["Klinkerpunten van Abû al-Aswad ad-Du'alî","rond 670"],["De huidige klinkertekens, door Al-Khalîl","rond 770"]],
  e:"De tekst veranderde niet: alleen het schrift werd makkelijker leesbaar gemaakt."},
 {t:"De Abbasiden", items:[["De Abbasiden komen aan de macht","750"],["Stichting van Bagdad","762"],["Kalifaat van Hârûn ar-Rashîd","786"],["De Mongolen verwoesten Bagdad","1258"]],
