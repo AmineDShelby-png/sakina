@@ -44,12 +44,16 @@ TR.nl = {
   // voettekst
   "f.supportT": "Steun Sakina",
   "f.support": "Sakina is gratis en blijft gratis, omdat mensen het nodig hebben. Heeft dit spel je goed gedaan en wil je het steunen, dan kun je een gift doen, hoe klein ook. Elke bijdrage helpt ons nieuwe inhoud toe te voegen, de religieuze teksten door geleerden te laten nalezen en de site online te houden.",
-  "f.thanks": "Moge Allah je belonen voor je vrijgevigheid.",
+  "f.thanks": "Moge Allah ﷻ je belonen voor je vrijgevigheid.",
   "f.donate": "Doneren",
   "f.soon": "binnenkort",
   "f.followT": "Volg ons",
   "f.follow": "Nieuwe kaarten, nieuwe quizzen, herinneringen voor koppels: volg ons en deel Sakina met wie je kent. Wie een ander naar het goede leidt, krijgt dezelfde beloning als wie het doet (Muslim).",
   "f.write": "Schrijf ons",
+  "f.copy": "Adres kopiëren",
+  "f.gmail": "Schrijven met Gmail",
+  "f.mailapp": "Mijn mailapp",
+  "f.copied": "Adres gekopieerd",
   "f.note": "Sakina, kaarten en quizzen voor moslimkoppels en -gezinnen. De religieuze teksten zijn met zorg gekozen, maar stel elke vraag over de praktijk aan een geleerde die je vertrouwt.<br>Jullie antwoorden, je dagboek en je balansen blijven alleen op je toestel.",
   // quiz
   "q.l1": "Makkelijk", "q.l2": "Gemiddeld", "q.l3": "Moeilijk",

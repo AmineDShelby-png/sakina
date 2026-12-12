@@ -484,8 +484,12 @@ footer{background:#1f4a3f;color:#efe7d6;padding:40px 16px 28px;margin-top:20px}
 .fwrap{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
 .fbox h3{font-family:"Cormorant Garamond",serif;font-size:1.45rem;color:var(--gold);margin-bottom:8px}
 .fbox p{font-size:.92rem;line-height:1.6;opacity:.92}
-.fbox .btn{margin-top:12px;background:var(--gold);color:#2a2622}
+.fbox .btn{display:inline-block;margin-top:14px;background:var(--gold);color:#2a2622;text-decoration:none}
 .fbox .btn:disabled{opacity:.6}
+.mailbox{margin-top:14px;padding:16px 18px;border:1px solid rgba(255,255,255,.25);border-radius:14px;background:rgba(255,255,255,.06)}
+.mailbox .maddr{font-size:1.1em;font-weight:600;color:var(--gold);word-break:break-all;margin-bottom:10px}
+.mailbox .mbtns{display:flex;flex-wrap:wrap;gap:8px}
+.mailbox .btn{margin-top:0;padding:8px 14px;font-size:.92em}
 .socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .socials a,.socials span{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(239,231,214,.35);border-radius:999px;padding:7px 14px;color:#efe7d6;text-decoration:none;font-size:.88rem}
 .socials span{opacity:.6}
@@ -592,19 +596,36 @@ function renderFooter(){
   };
   const lab = {instagram:"Instagram", tiktok:"TikTok", youtube:"YouTube", email:tr("f.write", "Nous écrire")};
   const soon = tr("f.soon", "bientôt");
-  const link = k => CONFIG[k] ? `<a href="${k === "email" ? "mailto:" + esc(CONFIG[k]) : esc(CONFIG[k])}" target="_blank" rel="noopener">${ico[k]}${lab[k]}</a>` : `<span>${ico[k]}${lab[k]} · ${soon}</span>`;
+  const link = k => !CONFIG[k] ? `<span>${ico[k]}${lab[k]} · ${soon}</span>`
+    : k === "email" ? `<a href="#" id="mailBtn" role="button">${ico[k]}${lab[k]}</a>`
+    : `<a href="${esc(CONFIG[k])}" target="_blank" rel="noopener">${ico[k]}${lab[k]}</a>`;
   $("#soutien").innerHTML = `<div class="fwrap">
     <div class="fbox"><h3>${tr("f.supportT", "Soutenir Sakina")}</h3>
       <p>${tr("f.support", "Sakina est gratuit et le restera, parce que la communauté en a besoin. Si ce jeu vous a fait du bien et que cela vous fait plaisir, vous pouvez soutenir le projet par un don, du montant que vous voulez. Chaque contribution nous aide à ajouter du contenu, à faire relire les textes religieux par des savants, et à garder le site en ligne.")}</p>
-      <p>${tr("f.thanks", "Qu'Allah vous récompense pour votre générosité.")}</p>
+      <p>${tr("f.thanks", "Qu'Allah ﷻ vous récompense pour votre générosité.")}</p>
       ${CONFIG.don ? `<a class="btn" href="${esc(CONFIG.don)}" target="_blank" rel="noopener">${tr("f.donate", "Faire un don")}</a>` : `<button class="btn" disabled>${tr("f.donate", "Faire un don")} · ${soon}</button>`}</div>
     <div class="fbox"><h3>${tr("f.followT", "Nous suivre")}</h3>
       <p>${tr("f.follow", "Nouvelles cartes, nouveaux quiz, rappels pour les couples : suivez-nous et partagez Sakina autour de vous. Celui qui guide vers un bien a la même récompense que celui qui le fait (Muslim).")}</p>
-      <div class="socials">${["instagram","tiktok","youtube","email"].map(link).join("")}</div></div>
+      <div class="socials">${["instagram","tiktok","youtube","email"].map(link).join("")}</div>
+      ${CONFIG.email ? `<div class="mailbox" id="mailBox" hidden>
+        <div class="maddr">${esc(CONFIG.email)}</div>
+        <div class="mbtns"><button class="btn" id="mailCopy">${tr("f.copy", "Copier l'adresse")}</button>
+        <a class="btn" href="https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(CONFIG.email)}&su=Sakina" target="_blank" rel="noopener">${tr("f.gmail", "Écrire avec Gmail")}</a>
+        <a class="btn" href="mailto:${esc(CONFIG.email)}?subject=Sakina">${tr("f.mailapp", "Ma messagerie")}</a></div></div>` : ""}</div>
   </div>
   <div class="fnote">${tr("f.note", "Sakina, cartes et quiz pour les couples et les familles musulmanes. Les textes religieux sont proposés avec soin, mais pour toute question de pratique, consultez un savant de confiance.<br>Vos réponses, votre journal et vos bilans restent uniquement sur votre appareil.")}</div>`;
+  setupMailBox();
 }
 
+function setupMailBox(){
+  const b = $("#mailBtn"), box = $("#mailBox"); if(!b || !box) return;
+  b.onclick = e => { e.preventDefault(); box.hidden = !box.hidden; };
+  $("#mailCopy").onclick = () => {
+    const ok = () => toast(tr("f.copied", "Adresse copiée"));
+    if(navigator.clipboard) navigator.clipboard.writeText(CONFIG.email).then(ok, () => prompt("", CONFIG.email));
+    else prompt("", CONFIG.email);
+  };
+}
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("show"), 1800); }
 
 /* ---------- langues ---------- */

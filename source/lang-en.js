@@ -46,12 +46,16 @@ TR.en = {
   // footer
   "f.supportT": "Support Sakina",
   "f.support": "Sakina is free and will stay free, because people need it. If this game has done you good and you would like to support it, you can make a donation of any amount. Every contribution helps us add new content, have the religious texts reviewed by scholars, and keep the site online.",
-  "f.thanks": "May Allah reward you for your generosity.",
+  "f.thanks": "May Allah ﷻ reward you for your generosity.",
   "f.donate": "Donate",
   "f.soon": "coming soon",
   "f.followT": "Follow us",
   "f.follow": "New cards, new quizzes, reminders for couples: follow us and share Sakina around you. Whoever guides others to good has the same reward as the one who does it (Muslim).",
   "f.write": "Write to us",
+  "f.copy": "Copy address",
+  "f.gmail": "Write with Gmail",
+  "f.mailapp": "My mail app",
+  "f.copied": "Address copied",
   "f.note": "Sakina, cards and quizzes for Muslim couples and families. The religious texts are chosen with care, but for any question of practice, ask a scholar you trust.<br>Your answers, your journal and your reviews stay on your device only.",
   // quiz
   "q.l1": "Easy", "q.l2": "Medium", "q.l3": "Hard",
